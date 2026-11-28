@@ -1,4 +1,9 @@
-<?php /** @var array{content:string, currentUser:?array, lang:string, langDir:string, csrfField:string, cartCount:int, cartSubtotal:int, flash:?string, flashType:string, pageTitle:string, activeNav:string} $__data */
+<?php
+/** @var array{content:string, currentUser:?array, lang:string, langDir:string, csrfField:string, cartCount:int, cartSubtotal:int, flash:?string, flashType:string, pageTitle:string, activeNav:string} $__data */
+// تعیین اینکه آیا کاربر فعلی به پنل مدیریت دسترسی دارد (staff+)
+$canAccessAdmin = $currentUser !== null && \Auth::isStaff();
+// تعیین اینکه آیا کاربر فعلی مشتری است (می‌تواند خرید کند)
+$isCustomer = $currentUser !== null && \Auth::isCustomer();
 ?>
 <!DOCTYPE html>
 <html lang="<?= View::e($lang) ?>" dir="<?= View::e($langDir) ?>">
@@ -16,7 +21,7 @@
 <header class="site-header">
     <div class="container header-top">
         <a href="/" class="logo">
-            <span class="logo-mark">B</span>
+            <span class="logo-mark">S</span>
             <?= View::e(Lang::t('store_name')) ?>
         </a>
         <form class="search-bar" action="/search" method="get" role="search">
@@ -27,6 +32,8 @@
                 <a href="/lang/fa" class="<?= $lang === 'fa' ? 'active' : '' ?>">فا</a>
                 <a href="/lang/en" class="<?= $lang === 'en' ? 'active' : '' ?>">EN</a>
             </div>
+            <?php // سبد خرید و علاقه‌مندی‌ها فقط برای مشتریان (یا کاربران لاگین‌نشده) ?>
+            <?php if ($currentUser === null || $isCustomer): ?>
             <a href="/cart" class="icon-btn" title="<?= View::e(Lang::t('cart')) ?>">
                 <span class="badge"><?= (int) $cartCount ?></span>
                 <?= View::e(Lang::t('cart')) ?>
@@ -34,10 +41,12 @@
             <?php if ($currentUser !== null): ?>
                 <a href="/wishlist" class="icon-btn" title="<?= View::e(Lang::t('wishlist')) ?>">♥</a>
             <?php endif; ?>
+            <?php endif; ?>
             <?php if ($currentUser !== null): ?>
                 <a href="/account" class="icon-btn"><?= View::e($currentUser['name']) ?></a>
                 <a href="/logout" class="icon-btn"><?= View::e(Lang::t('logout')) ?></a>
-                <?php if (($currentUser['role'] ?? '') === 'admin'): ?>
+                <?php // دکمه پنل مدیریت برای همه نقش‌های staff+ (super_admin, admin, accountant, staff) ?>
+                <?php if ($canAccessAdmin): ?>
                     <a href="/admin" class="btn btn-primary btn-sm"><?= View::e(Lang::t('admin_panel')) ?></a>
                 <?php endif; ?>
             <?php else: ?>
@@ -56,7 +65,12 @@
                         <li><a href="/category/<?= View::e($cat['slug']) ?>"><?= View::e($cat['name_' . $lang] ?? $cat['name_fa']) ?></a></li>
                     <?php endforeach; ?>
                 <?php endif; ?>
+                <?php // سبد خرید در نوار ناوبری فقط برای مشتریان ?>
+                <?php if ($currentUser === null || $isCustomer): ?>
                 <li><a href="/cart" class="<?= $activeNav === 'cart' ? 'active' : '' ?>"><?= View::e(Lang::t('cart')) ?></a></li>
+                <?php endif; ?>
+                <li><a href="/track" class="<?= $activeNav === 'track' ? 'active' : '' ?>"><?= View::e(Lang::t('track_order')) ?></a></li>
+                <li><a href="/contact" class="<?= $activeNav === 'contact' ? 'active' : '' ?>"><?= View::e(Lang::t('contact')) ?></a></li>
                 <?php if ($currentUser !== null): ?>
                     <li><a href="/account" class="<?= $activeNav === 'account' ? 'active' : '' ?>"><?= View::e(Lang::t('account')) ?></a></li>
                 <?php endif; ?>
@@ -81,19 +95,41 @@
                 <p><?= View::e(Lang::t('tagline')) ?></p>
             </div>
             <div>
-                <h4><?= View::e(Lang::t('products')) ?></h4>
+                <h4><?= View::e(Lang::t('quick_links')) ?></h4>
                 <ul>
                     <li><a href="/products"><?= View::e(Lang::t('all_products')) ?></a></li>
+                    <?php if ($currentUser === null || $isCustomer): ?>
                     <li><a href="/cart"><?= View::e(Lang::t('cart')) ?></a></li>
                     <li><a href="/checkout"><?= View::e(Lang::t('checkout')) ?></a></li>
+                    <?php endif; ?>
+                    <li><a href="/track"><?= View::e(Lang::t('track_order')) ?></a></li>
                 </ul>
             </div>
             <div>
-                <h4><?= View::e(Lang::t('account')) ?></h4>
+                <h4><?= View::e(Lang::t('information')) ?></h4>
                 <ul>
+                    <li><a href="/about"><?= View::e(Lang::t('about')) ?></a></li>
+                    <li><a href="/faq"><?= View::e(Lang::t('faq')) ?></a></li>
+                    <li><a href="/terms"><?= View::e(Lang::t('terms')) ?></a></li>
+                    <li><a href="/privacy"><?= View::e(Lang::t('privacy')) ?></a></li>
+                    <li><a href="/shipping-policy"><?= View::e(Lang::t('shipping_policy')) ?></a></li>
+                    <li><a href="/returns-policy"><?= View::e(Lang::t('returns_policy')) ?></a></li>
+                </ul>
+            </div>
+            <div>
+                <h4><?= View::e(Lang::t('customer_service')) ?></h4>
+                <ul>
+                    <li><a href="/contact"><?= View::e(Lang::t('contact')) ?></a></li>
+                    <?php if ($currentUser !== null): ?>
+                    <li><a href="/account"><?= View::e(Lang::t('account')) ?></a></li>
+                    <li><a href="/account/orders"><?= View::e(Lang::t('my_orders')) ?></a></li>
+                    <?php if ($isCustomer): ?>
+                    <li><a href="/wishlist"><?= View::e(Lang::t('wishlist')) ?></a></li>
+                    <?php endif; ?>
+                    <?php else: ?>
                     <li><a href="/login"><?= View::e(Lang::t('login')) ?></a></li>
                     <li><a href="/register"><?= View::e(Lang::t('register')) ?></a></li>
-                    <li><a href="/account"><?= View::e(Lang::t('my_orders')) ?></a></li>
+                    <?php endif; ?>
                 </ul>
             </div>
         </div>

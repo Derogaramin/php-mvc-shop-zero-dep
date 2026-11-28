@@ -7,6 +7,63 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-11-28
+
+### Fixed — Checkout bug
+- **Critical fix**: When customer fills the address form on /checkout and
+  clicks 'Place Order & Pay' (ثبت سفارش و پرداخت), the page showed flash
+  error 'لطفا آدرس ارسال را وارد کنید' even though the form was filled.
+  Root cause: two separate forms (address form + place order form) —
+  clicking Place Order only submitted the second form (CSRF only), so
+  address fields were never sent. Fix: merged into single form with
+  JavaScript submit handler; place() now reads address fields from POST
+  and saves them before placing the order.
+
+### Added — RBAC with 5 roles
+- **super_admin** (مدیرکل): full access including user management
+- **admin** (مدیر فروشگاه): products, categories, orders, coupons, pages, contact
+- **accountant** (حسابدار): dashboard, orders, reports, audit
+- **staff** (کارمند): dashboard, orders, contact
+- **customer** (کاربر): storefront + account (default)
+
+New RoleMiddleware(allowedRoles) for fine-grained per-route access control.
+Admin sidebar filters menu items by role. Role badge in admin header.
+super_admin implicitly has all permissions.
+
+### Added — 7 new public pages
+- /about — About Us
+- /faq — FAQ
+- /terms — Terms & Conditions
+- /privacy — Privacy Policy
+- /shipping-policy — Shipping Policy
+- /returns-policy — Returns Policy
+- /contact — Contact form (submissions stored in DB)
+- /track — Order tracking by tracking number (public)
+
+### Added — 2 new admin sections
+- /admin/contact — Contact messages inbox with read/unread status
+- /admin/pages — Static pages CRUD (list + create form)
+
+### Added — Database
+- 3 new migrations:
+  - 0014: extends users.role (super_admin/admin/accountant/staff/customer)
+  - 0015: contact_messages table
+  - 0016: pages table (static content)
+
+### Added — i18n
+- 30+ new keys per dictionary (role labels, contact, track, static pages).
+  Total ~254 keys per language.
+
+### Added — Tests
+- 18 new E2E tests (pages.spec.js + admin.spec.js role tests).
+- Total E2E: 61 tests (was 43), all green in 53.6 seconds.
+- Combined: 22 smoke + 10 security-audit + 61 E2E = **93 total checks green**.
+
+### Added — Seed
+- 5 users (one per role): super@shop.local, admin@shop.local,
+  accountant@shop.local, staff@shop.local, customer@shop.local
+- 6 static pages: about, faq, terms, privacy, shipping-policy, returns-policy
+
 ## [0.2.0] — 2026-11-28
 
 ### Changed — Project rename

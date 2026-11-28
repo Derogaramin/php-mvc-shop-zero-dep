@@ -151,6 +151,74 @@ test.describe('Admin panel', () => {
         await context.close();
     });
 
+    test('staff role is blocked from adding to cart (security hole fix)', async ({ browser }) => {
+        const context = await browser.newContext();
+        const page = await context.newPage();
+        // Login as staff
+        await page.goto('/login');
+        await page.fill('input[name="email"]', 'staff@shop.local');
+        await page.fill('input[name="password"]', 'staff1234');
+        await page.click('button[type="submit"]');
+        await page.waitForURL(/\/account/);
+        // Visit product detail — should NOT see add-to-cart form
+        await page.goto('/product/bluetooth-speaker');
+        // Add-to-cart form should not be present (staff cannot shop)
+        const cartFormCount = await page.locator('form[action="/cart/add"]').count();
+        expect(cartFormCount).toBe(0);
+        // Should see the staff_cannot_shop warning message
+        const bodyText = await page.locator('body').textContent();
+        expect(bodyText).toMatch(/نمی‌توانند سفارش|cannot place orders/);
+        await context.close();
+    });
+
+    test('super_admin is also blocked from shopping (no role bypass for shopping)', async ({ browser }) => {
+        const context = await browser.newContext();
+        const page = await context.newPage();
+        // Login as super_admin
+        await page.goto('/login');
+        await page.fill('input[name="email"]', 'super@shop.local');
+        await page.fill('input[name="password"]', 'super1234');
+        await page.click('button[type="submit"]');
+        await page.waitForURL(/\/account/);
+        // Visit product detail — should NOT see add-to-cart form
+        await page.goto('/product/bluetooth-speaker');
+        const cartFormCount = await page.locator('form[action="/cart/add"]').count();
+        expect(cartFormCount).toBe(0);
+        // Cart link should not be in header
+        const homePage = await page.goto('/');
+        const homeText = await page.locator('body').textContent();
+        // Super admin should NOT see cart link in nav (only customers see it)
+        const cartNavLinks = await page.locator('.nav-list a[href="/cart"]').count();
+        expect(cartNavLinks).toBe(0);
+        // But admin panel button SHOULD be visible
+        const adminBtn = await page.locator('a[href="/admin"]').count();
+        expect(adminBtn).toBeGreaterThan(0);
+        await context.close();
+    });
+
+    test('admin panel button is visible for all staff+ roles', async ({ browser }) => {
+        // Test each staff role sees the admin panel button
+        for (const [email, password] of [
+            ['super@shop.local', 'super1234'],
+            ['admin@shop.local', 'admin1234'],
+            ['accountant@shop.local', 'acc1234'],
+            ['staff@shop.local', 'staff1234'],
+        ]) {
+            const context = await browser.newContext();
+            const page = await context.newPage();
+            await page.goto('/login');
+            await page.fill('input[name="email"]', email);
+            await page.fill('input[name="password"]', password);
+            await page.click('button[type="submit"]');
+            await page.waitForURL(/\/account/);
+            await page.goto('/');
+            // Admin panel button should be visible
+            const adminBtnCount = await page.locator('a[href="/admin"]').count();
+            expect(adminBtnCount).toBeGreaterThan(0);
+            await context.close();
+        }
+    });
+
     test('anonymous user cannot access admin panel', async ({ browser }) => {
         const context = await browser.newContext();
         const page = await context.newPage();

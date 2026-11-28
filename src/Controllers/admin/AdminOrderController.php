@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Shop\Controllers\admin;
 
 use Auth;
+use Csrf;
 use Shop\Models\Order;
 use Shop\Models\AuditLog;
 use BaseController;
@@ -78,11 +79,10 @@ final class AdminOrderController extends BaseController
         }
         $items = $orderModel->items($id);
         // فاکتور مستقل از layout اصلی — یک صفحه قابل چاپ
+        // csrfField و currentUser در این صفحه لازم نیستند (هیچ فرمی وجود ندارد)
         $html = $this->view->render('admin/orders/invoice', [
-            'order'      => $order,
-            'items'      => $items,
-            'csrfField'  => Csrf::field(),
-            'currentUser' => Auth::user(),
+            'order' => $order,
+            'items' => $items,
         ]);
         Response::html($html);
     }

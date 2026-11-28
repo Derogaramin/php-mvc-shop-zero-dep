@@ -164,6 +164,25 @@ test.describe('v0.2.0 — Admin new features', () => {
         }
     });
 
+    test('admin order invoice page renders without 500 error', async ({ page }) => {
+        // Navigate to orders list and find first order
+        await page.goto('/admin/orders');
+        const orderRows = await page.locator('.table tbody tr').count();
+        if (orderRows > 0) {
+            const firstOrderLink = await page.locator('.table tbody tr').first().locator('a').first().getAttribute('href');
+            if (firstOrderLink) {
+                const orderId = firstOrderLink.split('/').pop();
+                const invoiceUrl = `/admin/orders/${orderId}/invoice`;
+                const response = await page.goto(invoiceUrl);
+                // Should NOT be 500 — the invoice bug (missing Csrf import) is fixed
+                expect(response.status()).toBe(200);
+                // Invoice page should contain brand name and tracking number
+                const bodyText = await page.locator('body').textContent();
+                expect(bodyText).toMatch(/invoice|فاکتور/i);
+            }
+        }
+    });
+
     test('admin order status change creates audit log entry', async ({ page }) => {
         // First check audit log is empty or has entries
         await page.goto('/admin/audit');

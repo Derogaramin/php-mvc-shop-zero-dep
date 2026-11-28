@@ -1,5 +1,6 @@
 <?php
 /** @var array{products:array, categories:array, page:int, totalPages:int, currentCat:?array} $__data */
+$canShop = !\Auth::check() || \Auth::isCustomer();
 ?>
 <section class="section">
     <?php if ($currentCat !== null): ?>
@@ -36,7 +37,7 @@
                         <?php else: ?>
                             <span class="stock-badge stock-out"><?= View::e(Lang::t('out_of_stock')) ?></span>
                         <?php endif; ?>
-                        <?php if ((int) $p['stock'] > 0): ?>
+                        <?php if ((int) $p['stock'] > 0 && $canShop): ?>
                             <form method="post" action="/cart/add" class="actions mt-2">
                                 <?= $csrfField ?>
                                 <input type="hidden" name="product_id" value="<?= (int) $p['id'] ?>">

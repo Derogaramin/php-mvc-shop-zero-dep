@@ -8,6 +8,9 @@ $lang = Lang::current();
 $title = $product['title_' . $lang] ?? $product['title_fa'];
 $desc  = $product['description_' . $lang] ?? $product['description_fa'];
 $stock = (int) $product['stock'];
+// فقط مشتریان می‌توانند خرید کنند — نقش‌های مدیریتی دکمه Add to Cart را نمی‌بینند
+$canShop = !\Auth::check() || \Auth::isCustomer();
+$isStaffBlocked = \Auth::check() && !\Auth::isCustomer();
 ?>
 <section class="section">
     <a href="/products" class="btn btn-secondary btn-sm mb-4"><?= View::e(Lang::t('back')) ?></a>
@@ -33,7 +36,7 @@ $stock = (int) $product['stock'];
                     <span class="stock-badge stock-out"><?= View::e(Lang::t('out_of_stock')) ?></span>
                 <?php endif; ?>
             </div>
-            <?php if ($stock > 0): ?>
+            <?php if ($stock > 0 && $canShop): ?>
                 <div class="flex gap-2 mb-4">
                     <form method="post" action="/cart/add" class="form-row" style="flex:1">
                         <?= $csrfField ?>
@@ -52,6 +55,10 @@ $stock = (int) $product['stock'];
                         <button type="submit" class="btn <?= $inWishlist ? 'btn-danger' : 'btn-secondary' ?> btn-lg" title="<?= View::e(Lang::t('add_to_wishlist')) ?>"><?= $inWishlist ? '♥' : '♡' ?></button>
                     </form>
                 </div>
+            <?php elseif ($isStaffBlocked): ?>
+                <div class="flash flash-warning mb-4"><?= View::e(Lang::t('staff_cannot_shop')) ?></div>
+            <?php elseif ($stock <= 0): ?>
+                <div class="flash flash-warning mb-4"><?= View::e(Lang::t('out_of_stock')) ?></div>
             <?php endif; ?>
 
             <h3 class="section-title mt-4" style="margin-top:24px"><?= View::e(Lang::t('description')) ?></h3>

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Shop\Controllers;
 
+use Auth;
 use Shop\Models\Product;
 use BaseController;
 use Cart;
@@ -69,6 +70,13 @@ final class CartController extends BaseController
 
     public function add(): void
     {
+        // حفره امنیتی: نقش‌های مدیریتی (admin, super_admin, accountant, staff)
+        // نباید بتوانند خرید کنند — فقط مشتری می‌تواند سفارش ثبت کند.
+        if (Auth::check() && !Auth::isCustomer()) {
+            $this->flash(Lang::t('staff_cannot_shop'), 'error');
+            Response::redirect('/');
+            return;
+        }
         $productId = Request::int('product_id');
         $qty = max(1, Request::int('qty', 1));
         if ($productId <= 0) {

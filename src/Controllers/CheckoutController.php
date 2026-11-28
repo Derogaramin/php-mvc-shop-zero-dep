@@ -33,6 +33,12 @@ final class CheckoutController extends BaseController
 {
     public function index(): void
     {
+        // حفره امنیتی: نقش‌های مدیریتی نباید بتوانند به صفحه تسویه دسترسی داشته باشند.
+        if (Auth::check() && !Auth::isCustomer()) {
+            $this->flash(Lang::t('staff_cannot_shop'), 'error');
+            Response::redirect('/');
+            return;
+        }
         $cartItems = Cart::items();
         if ($cartItems === []) {
             $this->flash(Lang::t('empty_cart'), 'error');
@@ -122,6 +128,12 @@ final class CheckoutController extends BaseController
 
     public function place(): void
     {
+        // حفره امنیتی: نقش‌های مدیریتی نباید بتوانند سفارش ثبت کنند.
+        if (Auth::check() && !Auth::isCustomer()) {
+            $this->flash(Lang::t('staff_cannot_shop'), 'error');
+            Response::redirect('/');
+            return;
+        }
         $user = Auth::user();
         SecureSession::start();
 

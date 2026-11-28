@@ -1,6 +1,6 @@
 <?php
 /** @var array{content:string, currentUser:?array, csrfField:string, flash:?string, flashType:string, pageTitle:string, activeNav:string} $__data */
-$role = Auth::role();
+$role = \Auth::role();
 $roleFa = Lang::t('role_' . $role);
 // تعریف دسترسی هر نقش به آیتم‌های منو
 // super_admin: همه

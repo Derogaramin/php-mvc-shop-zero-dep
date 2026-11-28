@@ -1,4 +1,5 @@
 <?php
+$canShop = !\Auth::check() || \Auth::isCustomer();
 /** @var array{featured:array, latest:array, categories:array} $__data */
 ?>
 <section class="hero">
@@ -19,12 +20,12 @@
                 <div class="body">
                     <a href="/product/<?= View::e($p['slug']) ?>" class="title"><?= View::e($p['title_' . Lang::current()] ?? $p['title_fa']) ?></a>
                     <div class="price"><?= Lang::money((int) $p['price_irr']) ?></div>
-                    <form method="post" action="/cart/add" class="actions">
+                    <?php if ($canShop): ?><form method="post" action="/cart/add" class="actions">
                         <?= $csrfField ?>
                         <input type="hidden" name="product_id" value="<?= (int) $p['id'] ?>">
                         <input type="hidden" name="qty" value="1">
                         <button type="submit" class="btn btn-primary btn-block btn-sm"><?= View::e(Lang::t('add_to_cart')) ?></button>
-                    </form>
+                    </form><?php endif; ?>
                 </div>
             </article>
         <?php endforeach; ?>
@@ -58,12 +59,12 @@
                 <div class="body">
                     <a href="/product/<?= View::e($p['slug']) ?>" class="title"><?= View::e($p['title_' . Lang::current()] ?? $p['title_fa']) ?></a>
                     <div class="price"><?= Lang::money((int) $p['price_irr']) ?></div>
-                    <form method="post" action="/cart/add" class="actions">
+                    <?php if ($canShop): ?><form method="post" action="/cart/add" class="actions">
                         <?= $csrfField ?>
                         <input type="hidden" name="product_id" value="<?= (int) $p['id'] ?>">
                         <input type="hidden" name="qty" value="1">
                         <button type="submit" class="btn btn-primary btn-block btn-sm"><?= View::e(Lang::t('add_to_cart')) ?></button>
-                    </form>
+                    </form><?php endif; ?>
                 </div>
             </article>
         <?php endforeach; ?>

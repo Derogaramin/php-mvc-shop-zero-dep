@@ -78,6 +78,16 @@ final class Auth
         return in_array(self::role(), self::STAFF_ROLES, true);
     }
 
+    /**
+     * آیا کاربر نقش مشتری دارد؟ (بدون bypass برای super_admin)
+     * این متد برای جلوگیری از خرید توسط نقش‌های مدیریتی استفاده می‌شود —
+     * مدیران، حسابدار و کارمند نباید بتوانند سفارش ثبت کنند.
+     */
+    public static function isCustomer(): bool
+    {
+        return self::role() === self::ROLE_CUSTOMER;
+    }
+
     /** آیا کاربر نقش مشخص‌شده را دارد (یا super_admin که همه دسترسی‌ها را دارد)؟ */
     public static function hasRole(string $role): bool
     {
