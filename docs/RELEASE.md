@@ -1,3 +1,7 @@
+# Release — Shop
+#
+# Author: Amin Derogar (https://github.com/Derogaramin)
+
 # Release — Shop v0.1.0
 
 > Release preparation notes. Release Manager (T-005).

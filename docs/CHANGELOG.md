@@ -1,4 +1,9 @@
 # Changelog — Shop
+#
+# Author: Amin Derogar (https://github.com/Derogaramin)
+# Repository: https://github.com/Derogaramin/php-mvc-shop-zero-dep
+
+# Changelog — Shop
 
 All notable changes to this project will be documented in this file.
 

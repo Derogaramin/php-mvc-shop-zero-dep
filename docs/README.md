@@ -1,5 +1,10 @@
 # Shop — Production-ready bilingual e-commerce store
 
+**Author**: [Amin Derogar](https://github.com/Derogaramin) · [derogaramin.ir](https://derogaramin.ir)
+**Repository**: [github.com/Derogaramin/php-mvc-shop-zero-dep](https://github.com/Derogaramin/php-mvc-shop-zero-dep)
+**Version**: 0.3.1
+**Tests**: 97 checks green (22 smoke + 10 security-audit + 65 Playwright E2E)
+
 > **Pure MVC, zero-dependency PHP 8.3+** — no Composer, no `vendor/`, no framework.
 > Built using the [`php-zero-dep`](https://github.com/andrbi102/php-zero-dep) skill.
 
@@ -192,6 +197,13 @@ From `docs/requirements.md` section 4:
 ## License
 
 MIT — see `LICENSE`.
+
+## Author
+
+**Amin Derogar**
+- GitHub: [@Derogaramin](https://github.com/Derogaramin)
+- Website: [derogaramin.ir](https://derogaramin.ir)
+- Email: derogaramin@gmail.com
 
 ## Built with
 
