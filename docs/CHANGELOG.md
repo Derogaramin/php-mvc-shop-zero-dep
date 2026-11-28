@@ -7,6 +7,119 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-11-28
+
+### Changed — Project rename
+- **Renamed entire project from "Bazarche" to "Shop"** across all namespaces,
+  folder names, brand text, emails, env vars, and documentation.
+- Namespace: `Bazarche\` → `Shop\` in all 91 PHP files
+- Folder: `/home/z/my-project/bazarche` → `/home/z/my-project/shop`
+- @package tags: `Bazarche\Core` → `Shop\Core` etc.
+- Autoloader prefix: `Bazarche\\` → `Shop\\`
+- env vars: `SESSION_NAME=shop_sess`, `DB_MYSQL_NAME=shop`, `DB_MYSQL_USER=shop`
+- Demo emails: `admin@shop.local`, `customer@shop.local`
+- Brand text (Persian): `بازارچه` → `فروشگاه`
+- Brand text (English): `Bazarche` → `Shop`
+- ZIP archive: `bazarche-v0.1.0.zip` → `shop-v0.2.0.zip`
+- Playwright env vars: `BAZARCHE_URL` → `SHOP_URL`
+
+### Added — 10 new production features
+1. **Wishlist** (session-based) — customers can save products to wishlist;
+   heart button on product detail page; dedicated /wishlist page with
+   add-to-cart and remove actions.
+2. **Recently Viewed Products** (session-based) — tracks last 10 viewed
+   products per session; section renders on product detail page
+   (recent-first, no duplicates).
+3. **Product Reviews & Ratings** (DB-backed) — reviews table with
+   rating 1-5 + comment; only customers who purchased the product AND
+   haven't reviewed yet can submit; average rating display on product
+   detail; UNIQUE(user_id, product_id) prevents duplicate reviews.
+4. **Newsletter Subscription** (DB-backed) — newsletter_subscribers
+   table with email UNIQUE constraint; subscribe form in footer of
+   every storefront page; duplicate detection.
+5. **Sitemap.xml** (dynamic XML) — `/sitemap.xml` route outputs all
+   products + categories + static pages with lastmod/changefreq/priority;
+   content-type `application/xml`.
+6. **robots.txt** — `/robots.txt` route outputs crawl rules:
+   `User-agent: *`, `Allow: /`, `Disallow: /admin /account /cart
+   /checkout /payment /wishlist`, references sitemap URL.
+7. **Admin Audit Log** (DB-backed) — audit_logs table records every
+   admin action (actor_id, actor_name, action, resource, context JSON,
+   IP, created_at); AdminAuditController renders /admin/audit with last
+   100 entries; order.status and order.refund actions auto-logged.
+8. **Sales Reports / Analytics** — AdminReportController renders
+   /admin/reports with:
+   - 30-day summary KPIs (revenue, orders count, avg order)
+   - 7-day bar chart (pure HTML/CSS bars, no JS library, height
+     proportional to revenue)
+   - Top 5 products table (by qty sold + revenue)
+9. **Maintenance Mode** — MaintenanceMiddleware short-circuits to 503
+   page if `storage/maintenance.flag` exists; admin panel + assets
+   still accessible during maintenance; toggle via CLI commands
+   `maintenance-on` / `maintenance-off` or manual flag file creation.
+10. **Order Invoice View** — printable HTML invoice at
+    `/admin/orders/{id}/invoice` with brand header, bill-to/ship-to,
+    items table, totals, print button. Self-contained HTML (no shared
+    layout) with @media print CSS for clean printing.
+11. **CLI Tools** — `scripts/cli.php` with 9 subcommands:
+    - `create-admin <name> <email> <password>` — Argon2id admin user
+    - `create-customer <name> <email> <password>` — Argon2id customer
+    - `list-orders [--status=X]` — paginated orders table
+    - `list-products` — all products with stock + category
+    - `list-users` — all users with role + created date
+    - `stats` — 9 store metrics (users, products, orders, revenue, etc.)
+    - `maintenance-on` / `maintenance-off` — toggle maintenance mode
+    - `help` — usage
+
+### Added — Database
+- 3 new migrations:
+  - 0011 reviews (product_id, user_id, rating, comment, is_approved,
+    UNIQUE(user_id, product_id))
+  - 0012 newsletter_subscribers (email UNIQUE, confirm_token,
+    is_confirmed)
+  - 0013 audit_logs (actor_id, actor_name, action, resource, context
+    JSON, ip, created_at; indexes on actor/action/created)
+
+### Added — i18n
+- 46 new translation keys per dictionary (fa + en), bringing total
+  from 178 to 224 keys per language. Covers: wishlist, recently viewed,
+  reviews, newsletter, invoice, audit, sales report, maintenance mode.
+
+### Added — Tests
+- 14 new Playwright E2E tests in `tests/playwright/e2e/features.spec.js`
+  covering all 10 new features (sitemap XML, robots.txt, newsletter
+  form, product reviews section, wishlist heart button, wishlist page,
+  recently viewed section, admin sidebar, sales report KPIs+chart,
+  audit log table, invoice+refund buttons, audit log creation on
+  status change).
+- Total E2E: 43 tests (was 29), all green in 42.7 seconds.
+- Combined with smoke (22) + security-audit (10) = **75 total checks
+  green**.
+
+### Added — Screenshots
+- 30 Chromium screenshots captured (was 22) covering all key pages
+  including new ones: wishlist, product detail with reviews,
+  admin reports, admin audit, admin order detail, admin order invoice,
+  sitemap.xml preview, robots.txt.
+
+### Security
+- All new admin actions (order.status, order.refund) recorded to
+  audit_logs with actor identity + IP + JSON context.
+- MaintenanceMiddleware returns HTTP 503 with Retry-After header
+  (proper service-unavailable semantics).
+- Newsletter subscribe validates email with FILTER_VALIDATE_EMAIL
+  before DB insert; duplicate emails rejected.
+- Review submission requires purchase verification (JOIN order_items +
+  orders WHERE status IN paid/shipped/delivered).
+- Sitemap.xml escapes all URLs with htmlspecialchars to prevent XML
+  injection via product slugs.
+
+### Documentation
+- Updated CHANGELOG.md with v0.2.0 entry (this section).
+- All existing docs (requirements, design-draft, ADRs, review,
+  test-report, security-signoff, README) reflect "Shop" brand
+  throughout after the v0.2.0 rename commit.
+
 ## [0.1.0] — 2026-11-28
 
 ### Added — Architecture
