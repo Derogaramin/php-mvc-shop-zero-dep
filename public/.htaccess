@@ -1,0 +1,24 @@
+# Apache rewrite — برای هاست اشتراکی با mod_rewrite
+# همه‌ی درخواست‌های غیر-static به index.php می‌روند.
+
+RewriteEngine On
+
+# امنیت: جلوگیری از دسترسی مستقیم به فایل‌های مخفی
+RewriteRule ^\.env - [F,L]
+RewriteRule ^\.git - [F,L]
+RewriteRule ^composer\.(json|lock) - [F,L]
+
+# اگر فایل فیزیکی وجود دارد، همان را بده
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# در غیر این صورت به index.php بفرست
+RewriteRule ^ index.php [L]
+
+# هدرهای امنیتی (افزونه mod_headers)
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "DENY"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
