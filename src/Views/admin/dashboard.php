@@ -1,6 +1,4 @@
 <?php
-use Bazarche\Core\Lang;
-use Bazarche\Core\View;
 /** @var array{stats:array, recentOrders:array, lowStock:array, productCount:int, categoryCount:int, userCount:int} $__data */
 ?>
 <h2 class="section-title" style="margin-top:0"><?= View::e(Lang::t('dashboard')) ?></h2>

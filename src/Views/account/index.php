@@ -1,7 +1,4 @@
 <?php
-use Bazarche\Core\Lang;
-use Bazarche\Core\View;
-use Bazarche\Core\Auth;
 /** @var array $user */
 ?>
 <section class="section">

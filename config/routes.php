@@ -25,6 +25,10 @@ use Bazarche\Controllers\admin\AdminOrderController;
 use Bazarche\Controllers\admin\AdminProductController;
 use Bazarche\Controllers\admin\AdminUserController;
 use Bazarche\Controllers\admin\DashboardController;
+use Bazarche\Core\Middleware\AdminMiddleware;
+use Bazarche\Core\Middleware\AuthMiddleware;
+use Bazarche\Core\Middleware\CsrfMiddleware;
+use Bazarche\Core\Middleware\SecurityHeadersMiddleware;
 
 /** @param array{db: Database, view: View, logger: Logger} $deps */
 return static function (Router $r, array $deps): void {
@@ -51,10 +55,10 @@ return static function (Router $r, array $deps): void {
     $adminCoup  = new AdminCouponController($db, $view, $logger);
 
     // --- Middleware instances ---
-    $sec = new Bazarche\Core\Middleware\SecurityHeadersMiddleware();
-    $csrf = new Bazarche\Core\Middleware\CsrfMiddleware();
-    $authMw = new Bazarche\Core\Middleware\AuthMiddleware();
-    $adminMw = new Bazarche\Core\Middleware\AdminMiddleware();
+    $sec = new SecurityHeadersMiddleware();
+    $csrf = new CsrfMiddleware();
+    $authMw = new AuthMiddleware();
+    $adminMw = new AdminMiddleware();
 
     // تمام routeها هدر امنیتی می‌گیرند.
     // POSTها CSRF می‌گیرند.
@@ -93,7 +97,7 @@ return static function (Router $r, array $deps): void {
     $r->post('/checkout/address', fn(array $ctx) => $authMw($ctx, fn() => $csrf($ctx, fn() => $sec($ctx, fn() => $checkout->address()))));
     $r->post('/checkout/place',  fn(array $ctx) => $authMw($ctx, fn() => $csrf($ctx, fn() => $sec($ctx, fn() => $checkout->place()))));
 
-    $r->get('/payment/mock-redirect', fn(array $ctx) => $authMw($ctx, fn() => $sec($ctx, fn() => $payment->redirect())));
+    $r->get('/payment/mock-redirect', fn(array $ctx) => $authMw($ctx, fn() => $sec($ctx, fn() => $payment->showMock())));
     $r->post('/payment/mock-pay',     fn(array $ctx) => $csrf($ctx, fn() => $sec($ctx, fn() => $payment->mockPay())));
     $r->get('/payment/callback',      fn() => $sec($_GET, fn() => $payment->callback()));
 

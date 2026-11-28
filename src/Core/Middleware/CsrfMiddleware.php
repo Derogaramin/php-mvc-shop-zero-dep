@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+namespace Bazarche\Core\Middleware;
+
+use Csrf;
+
 /**
  * Middleware اعتبارسنجی CSRF — برای POST/PUT/DELETE.
  * GET و HEAD رد می‌شوند (بدون نیاز به توکن).

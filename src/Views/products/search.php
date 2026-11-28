@@ -1,6 +1,4 @@
 <?php
-use Bazarche\Core\Lang;
-use Bazarche\Core\View;
 /** @var array{q:string, products:array, categories:array} $__data */
 ?>
 <section class="section">

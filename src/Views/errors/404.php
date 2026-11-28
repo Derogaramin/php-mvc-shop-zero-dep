@@ -1,6 +1,4 @@
 <?php
-use Bazarche\Core\Lang;
-use Bazarche\Core\View;
 ?>
 <div class="error-wrap">
     <div class="code">404</div>

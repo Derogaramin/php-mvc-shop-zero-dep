@@ -1,6 +1,4 @@
 <?php
-use Bazarche\Core\Lang;
-use Bazarche\Core\View;
 ?>
 <div class="auth-wrap">
     <div class="auth-card">

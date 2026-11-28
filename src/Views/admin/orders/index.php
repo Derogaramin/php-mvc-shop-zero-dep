@@ -1,6 +1,4 @@
 <?php
-use Bazarche\Core\Lang;
-use Bazarche\Core\View;
 /** @var array $orders */
 /** @var string $filter */
 ?>

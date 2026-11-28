@@ -1,6 +1,4 @@
 <?php
-use Bazarche\Core\Lang;
-use Bazarche\Core\View;
 /** @var array{product:?array, related:array, categories:array} $__data */
 if (empty($product)) {
     echo '<div class="empty-state"><div class="icon">🔍</div><p>' . View::e(Lang::t('no_products')) . '</p></div>';

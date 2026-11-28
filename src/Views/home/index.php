@@ -1,6 +1,4 @@
 <?php
-use Bazarche\Core\Lang;
-use Bazarche\Core\View;
 /** @var array{featured:array, latest:array, categories:array} $__data */
 ?>
 <section class="hero">

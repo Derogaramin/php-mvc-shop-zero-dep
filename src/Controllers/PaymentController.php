@@ -24,7 +24,7 @@ use View;
  */
 final class PaymentController extends BaseController
 {
-    public function redirect(): void
+    public function showMock(): void
     {
         // این صفحه mock است — از query params امضاشده استفاده می‌کند
         $orderId = Request::int('order_id');

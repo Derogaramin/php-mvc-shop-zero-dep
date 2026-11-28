@@ -1,6 +1,4 @@
 <?php
-use Bazarche\Core\Lang;
-use Bazarche\Core\View;
 /** @var array{addresses:array, cartItems:array, subtotal:int, couponCode:string, totals:array} $__data */
 ?>
 <section class="section">

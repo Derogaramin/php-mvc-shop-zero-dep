@@ -36,7 +36,7 @@ final class Autoloader
                 $relative = str_replace('\\', DIRECTORY_SEPARATOR, substr($class, strlen($prefix)));
                 $file = $baseDir . $relative . '.php';
                 if (is_file($file)) {
-                    require $file;
+                    require_once $file;
                     return;
                 }
             }

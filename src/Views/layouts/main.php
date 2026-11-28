@@ -1,14 +1,11 @@
 <?php /** @var array{content:string, currentUser:?array, lang:string, langDir:string, csrfField:string, cartCount:int, cartSubtotal:int, flash:?string, flashType:string, pageTitle:string, activeNav:string} $__data */
-use Bazarche\Core\Lang;
-use Bazarche\Core\Auth;
-use Bazarche\Core\View;
 ?>
 <!DOCTYPE html>
 <html lang="<?= View::e($lang) ?>" dir="<?= View::e($langDir) ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="<?= View::e(\Bazarche\Core\Csrf::token()) ?>">
+    <meta name="csrf-token" content="<?= View::e(\Csrf::token()) ?>">
     <title><?= View::e($pageTitle) ?></title>
     <link rel="stylesheet" href="/assets/css/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">

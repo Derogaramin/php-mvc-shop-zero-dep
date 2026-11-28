@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+namespace Bazarche\Core\Middleware;
+
 /**
  * Middleware هدرهای امنیتی: CSP، HSTS، X-Content-Type-Options،
  * X-Frame-Options، Referrer-Policy.

@@ -1,6 +1,4 @@
 <?php
-use Bazarche\Core\Lang;
-use Bazarche\Core\View;
 /** @var array{next:string} $__data */
 ?>
 <div class="auth-wrap">

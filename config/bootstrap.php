@@ -31,7 +31,12 @@ set_exception_handler(static function (Throwable $e): void {
     }
     error_log("[UNCAUGHT] " . $e->getMessage() . "\n" . $e->getTraceAsString());
     if (getenv('APP_DEBUG') === 'true' || $isCli) {
-        fwrite($isCli ? STDERR : STDOUT, "500 Internal Server Error\n\n" . $e->getMessage() . "\n" . $e->getTraceAsString() . "\n");
+        $msg = "500 Internal Server Error\n\n" . $e->getMessage() . "\n" . $e->getTraceAsString() . "\n";
+        if ($isCli) {
+            fwrite(STDERR, $msg);
+        } else {
+            echo htmlspecialchars($msg, ENT_QUOTES, 'UTF-8');
+        }
     } else {
         echo "500 Internal Server Error";
     }

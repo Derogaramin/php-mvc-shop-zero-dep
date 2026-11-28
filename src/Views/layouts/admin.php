@@ -1,6 +1,4 @@
 <?php /** @var array{content:string, currentUser:?array, csrfField:string, flash:?string, flashType:string, pageTitle:string, activeNav:string} $__data */
-use Bazarche\Core\Lang;
-use Bazarche\Core\View;
 ?>
 <!DOCTYPE html>
 <html lang="<?= View::e(Lang::current()) ?>" dir="<?= View::e(Lang::dir()) ?>">

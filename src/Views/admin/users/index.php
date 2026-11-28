@@ -1,6 +1,4 @@
 <?php
-use Bazarche\Core\Lang;
-use Bazarche\Core\View;
 /** @var array $users */
 ?>
 <h2 class="section-title" style="margin-top:0"><?= View::e(Lang::t('users')) ?></h2>

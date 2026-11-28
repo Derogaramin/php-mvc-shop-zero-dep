@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+namespace Bazarche\Core\Middleware;
+
+use Auth;
+
 /**
  * Middleware نقش admin — 403 اگر کاربر admin نباشد.
  *

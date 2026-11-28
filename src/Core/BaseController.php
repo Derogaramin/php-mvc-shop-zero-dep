@@ -38,7 +38,29 @@ abstract class BaseController
         $cartCount = Cart::count();
         $cartSubtotal = Cart::subtotalIrr($this->db);
 
-        $content = $this->view->render($template, $data);
+        // متغیرهای مشترک همه قالب‌ها
+        $shared = [
+            'csrfField'   => $csrfField,
+            'currentUser' => $currentUser,
+            'lang'        => $lang,
+            'langDir'     => $langDir,
+            'cartCount'   => $cartCount,
+            'cartSubtotal'=> $cartSubtotal,
+        ];
+        $templateData = array_merge($shared, $data);
+
+        // قالب‌های ویترین به categories برای نوار ناوبری نیاز دارند —
+        // فقط اگر کنترلر از قبل categories نفرستاده باشد.
+        if (!isset($templateData['categories'])) {
+            $templateData['categories'] = $this->db->query(
+                "SELECT c.slug, c.name_fa, c.name_en,
+                        (SELECT COUNT(*) FROM products p WHERE p.category_id = c.id AND p.is_active = 1) AS product_count
+                 FROM categories c ORDER BY c.sort_order ASC, c.id ASC LIMIT 6"
+            );
+        }
+        $categories = $templateData['categories'];
+
+        $content = $this->view->render($template, $templateData);
         $flash = SecureSession::flash('message');
         $flashType = SecureSession::flash('message_type') ?? 'info';
 
@@ -50,6 +72,7 @@ abstract class BaseController
             'csrfField'    => $csrfField,
             'cartCount'    => $cartCount,
             'cartSubtotal' => $cartSubtotal,
+            'categories'   => $categories,
             'flash'        => $flash,
             'flashType'    => $flashType,
             'pageTitle'    => $data['pageTitle'] ?? Lang::t('store_name'),
@@ -63,7 +86,10 @@ abstract class BaseController
     {
         $csrfField = Csrf::field();
         $currentUser = Auth::user();
-        $content = $this->view->render($template, $data);
+
+        $templateData = array_merge(['csrfField' => $csrfField, 'currentUser' => $currentUser], $data);
+
+        $content = $this->view->render($template, $templateData);
         $flash = SecureSession::flash('message');
         $flashType = SecureSession::flash('message_type') ?? 'info';
 

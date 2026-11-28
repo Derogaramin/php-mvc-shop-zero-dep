@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+namespace Bazarche\Core\Middleware;
+
+use Auth;
+
 /**
  * Middleware احراز هویت کاربر — اگر login نکرده، redirect به /login.
  * URL بعدی در query param next نگه‌داری می‌شود.
