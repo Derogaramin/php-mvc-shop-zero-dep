@@ -124,7 +124,70 @@ final class CheckoutController extends BaseController
     {
         $user = Auth::user();
         SecureSession::start();
+
+        $this->logger->info('checkout.place called', [
+            'user_id' => $user['id'] ?? 0,
+            'session_id' => session_id(),
+            '_checkout_address_id_before' => $_SESSION['_checkout_address_id'] ?? 'NOT SET',
+            'post_fields' => array_keys($_POST),
+            'full_name_in_post' => isset($_POST['full_name']),
+        ]);
+
+        // اگر فرم آدرس همراه با Place Order ارسال شده (button form="checkout-form" + formaction=/checkout/place)
+        // ابتدا آدرس را ذخیره کن تا _checkout_address_id در session ست شود.
+        $fullName = Request::string('full_name');
+        $phone = Request::string('phone');
+        $line1 = Request::string('line1');
+        $city = Request::string('city');
+        if ($fullName !== '' && $phone !== '' && $line1 !== '' && $city !== '') {
+            $addressIdFromPost = Request::int('address_id');
+            $postalCode = Request::string('postal_code');
+
+            // اگر address_id > 0 باشد، یعنی کاربر آدرس ذخیره‌شده را انتخاب کرده — آن را در session ست کن
+            if ($addressIdFromPost > 0) {
+                $_SESSION['_checkout_address_id'] = $addressIdFromPost;
+                $this->logger->info('place: using saved address', ['address_id' => $addressIdFromPost]);
+            } else {
+                // اعتبارسنجی و ساخت آدرس جدید
+                $v = new Validator([
+                    'full_name' => $fullName,
+                    'phone'     => $phone,
+                    'line1'     => $line1,
+                    'city'      => $city,
+                ]);
+                $v->required('full_name')->length('full_name', 2, 120)
+                  ->required('phone')->length('phone', 6, 20)
+                  ->required('line1')->length('line1', 5, 255)
+                  ->required('city')->length('city', 2, 80);
+                if ($v->passes()) {
+                    $addressModel = new Address($this->db);
+                    $newId = $addressModel->create((int) $user['id'], $fullName, $phone, $line1, $city, $postalCode !== '' ? $postalCode : null);
+                    $_SESSION['_checkout_address_id'] = $newId;
+                    $this->logger->info('place: created new address', ['address_id' => $newId]);
+                } else {
+                    $this->logger->warning('place: address validation failed', ['errors' => $v->errors()]);
+                    $this->flash(Lang::t('address_required') . ': ' . implode(' ', $v->errors()), 'error');
+                    Response::redirect('/checkout');
+                    return;
+                }
+            }
+
+            // کوپن نیز در همین مرحله اعمال می‌شود
+            $couponCode = Request::string('coupon_code');
+            if ($couponCode !== '') {
+                $_SESSION['_checkout_coupon'] = $couponCode;
+            }
+        } else {
+            $this->logger->warning('place: address fields missing from POST', [
+                'full_name' => $fullName,
+                'phone' => $phone,
+                'line1' => $line1,
+                'city' => $city,
+            ]);
+        }
+
         $addressId = (int) ($_SESSION['_checkout_address_id'] ?? 0);
+        $this->logger->info('place: final address_id', ['address_id' => $addressId]);
         if ($addressId <= 0) {
             $this->flash(Lang::t('address_required'), 'error');
             Response::redirect('/checkout');

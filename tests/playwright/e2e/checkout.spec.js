@@ -31,14 +31,14 @@ test.describe('Full purchase → payment flow', () => {
         // Use waitForLoadState('networkidle') after click — the click triggers
         // a POST that returns a 302 redirect back to /checkout; we need to wait
         // for the GET on /checkout to finish before clicking Place Order.
-        await page.locator('form[action="/checkout/address"]').locator('button[type="submit"]').click();
+        await page.locator('button[formaction="/checkout/address"]').click();
         await page.waitForLoadState('networkidle');
         // Verify the address-saved flash is present (proves the POST went through)
         await expect(page.locator('.flash').first()).toBeVisible();
 
-        // 5. Place order (POST /checkout/place) — should redirect to mock gateway
-        const placeForm = page.locator('form[action="/checkout/place"]');
-        await placeForm.locator('button[type="submit"]').click();
+        // 5. Place order — clicks the #place-order-btn which submits the address
+        // form to /checkout/place via JavaScript (form.action = '/checkout/place').
+        await page.locator('#place-order-btn').click();
         await page.waitForLoadState('networkidle');
 
         // 6. Should be on mock payment gateway page
@@ -75,11 +75,10 @@ test.describe('Full purchase → payment flow', () => {
         await page.fill('input[name="phone"]', '09120000001');
         await page.fill('input[name="line1"]', 'Tehran');
         await page.fill('input[name="city"]', 'Tehran');
-        await page.locator('form[action="/checkout/address"]').locator('button[type="submit"]').click();
+        await page.locator('button[formaction="/checkout/address"]').click();
         await page.waitForLoadState('networkidle');
         await expect(page.locator('.flash').first()).toBeVisible();
-        const placeForm = page.locator('form[action="/checkout/place"]');
-        await placeForm.locator('button[type="submit"]').click();
+        await page.locator('#place-order-btn').click();
         await page.waitForLoadState('networkidle');
 
         await expect(page).toHaveURL(/\/payment\/mock-redirect/);

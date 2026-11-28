@@ -181,7 +181,7 @@ test.describe('v0.2.0 — Admin new features', () => {
                 const currentValue = await statusSelect.inputValue();
                 const newValue = currentValue === 'paid' ? 'shipped' : 'paid';
                 await statusSelect.selectOption(newValue);
-                await page.locator('form[action$="/status"]').locator('button[type="submit"]').click();
+                await page.locator("form[action$='/status']").locator('button[type="submit"]').click();
                 await page.waitForLoadState('networkidle');
 
                 // Check audit log has new entry
