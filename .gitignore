@@ -1,0 +1,24 @@
+# Production secrets — never commit
+.env
+storage/database.sqlite
+storage/database.sqlite-journal
+storage/database.sqlite-wal
+storage/database.sqlite-shm
+storage/logs/*.log
+storage/cache/*
+!storage/cache/.gitkeep
+storage/uploads/*
+!storage/uploads/.gitkeep
+
+# Playwright
+tests/playwright/node_modules/
+tests/playwright/playwright-report/
+tests/playwright/test-results/
+tests/playwright/screenshots/
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.bak
