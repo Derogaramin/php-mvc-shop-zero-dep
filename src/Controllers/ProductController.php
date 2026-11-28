@@ -1,0 +1,113 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Bazarche\Controllers;
+
+use Bazarche\Models\Category;
+use Bazarche\Models\Product;
+use BaseController;
+use Database;
+use Lang;
+use Logger;
+use Request;
+use View;
+
+/**
+ * کنترلر محصولات: لیست، جزئیات، دسته، جستجو.
+ *
+ * @package Bazarche\Controllers
+ * @version 0.1.0
+ * @security-level core
+ */
+final class ProductController extends BaseController
+{
+    public function index(): void
+    {
+        $page = max(1, Request::int('page', 1));
+        $perPage = 12;
+        $productModel = new Product($this->db);
+        $categoryModel = new Category($this->db);
+
+        $items = $productModel->paginate($page, $perPage);
+        $total = $productModel->countActive();
+        $totalPages = (int) ceil($total / $perPage);
+
+        $this->render('products/index', [
+            'products'    => $items,
+            'categories'  => $categoryModel->allWithCounts(),
+            'page'        => $page,
+            'totalPages'  => $totalPages,
+            'currentCat'  => null,
+            'pageTitle'   => Lang::t('all_products') . ' — ' . Lang::t('store_name'),
+            'activeNav'   => 'products',
+        ]);
+    }
+
+    public function show(string $slug): void
+    {
+        $productModel = new Product($this->db);
+        $categoryModel = new Category($this->db);
+
+        $product = $productModel->findBySlug($slug);
+        if ($product === null) {
+            http_response_code(404);
+            $this->render('errors/404', ['pageTitle' => '404', 'activeNav' => '']);
+            return;
+        }
+        $related = $productModel->paginate(1, 4, (int) $product['category_id']);
+
+        $this->render('products/show', [
+            'product'    => $product,
+            'related'    => $related,
+            'categories' => $categoryModel->allWithCounts(),
+            'pageTitle'  => ($product['title_' . Lang::current()] ?? $product['title_fa']) . ' — ' . Lang::t('store_name'),
+            'activeNav'  => 'products',
+        ]);
+    }
+
+    public function category(string $slug): void
+    {
+        $categoryModel = new Category($this->db);
+        $productModel = new Product($this->db);
+
+        $cat = $categoryModel->findBySlug($slug);
+        if ($cat === null) {
+            http_response_code(404);
+            $this->render('errors/404', ['pageTitle' => '404', 'activeNav' => '']);
+            return;
+        }
+        $page = max(1, Request::int('page', 1));
+        $perPage = 12;
+        $items = $productModel->paginate($page, $perPage, (int) $cat['id']);
+        $total = $productModel->countActive((int) $cat['id']);
+        $totalPages = (int) ceil($total / $perPage);
+
+        $this->render('products/index', [
+            'products'    => $items,
+            'categories'  => $categoryModel->allWithCounts(),
+            'page'        => $page,
+            'totalPages'  => $totalPages,
+            'currentCat'  => $cat,
+            'pageTitle'   => ($cat['name_' . Lang::current()] ?? $cat['name_fa']) . ' — ' . Lang::t('store_name'),
+            'activeNav'   => 'products',
+        ]);
+    }
+
+    public function search(): void
+    {
+        $q = trim((string) ($_GET['q'] ?? ''));
+        $productModel = new Product($this->db);
+        $categoryModel = new Category($this->db);
+
+        $items = $q === '' ? [] : $productModel->search($q, 30);
+
+        $this->render('products/search', [
+            'q'          => $q,
+            'products'   => $items,
+            'categories' => $categoryModel->allWithCounts(),
+            'pageTitle'  => Lang::t('search') . ': ' . $q . ' — ' . Lang::t('store_name'),
+            'activeNav'  => 'products',
+        ]);
+    }
+}
