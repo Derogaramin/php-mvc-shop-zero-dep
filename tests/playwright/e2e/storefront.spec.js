@@ -29,8 +29,10 @@ test.describe('Storefront — public pages', () => {
         await expect(page.locator('h1')).toBeVisible();
         // Use .product-info .price to scope to the main product (not related products)
         await expect(page.locator('.product-info .price')).toBeVisible();
+        // Scope to the cart form (there's also a wishlist form with product_id)
         await expect(page.locator('form[action="/cart/add"]')).toBeVisible();
-        await expect(page.locator('input[name="product_id"]')).toHaveValue(/\d+/);
+        const cartProductId = page.locator('form[action="/cart/add"] input[name="product_id"]');
+        await expect(cartProductId).toHaveValue(/\d+/);
     });
 
     test('cart page renders empty state when no items', async ({ page, context }) => {

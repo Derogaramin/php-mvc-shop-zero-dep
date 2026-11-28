@@ -32,6 +32,15 @@
                 </div>
                 <button type="submit" class="btn btn-primary"><?= View::e(Lang::t('save')) ?></button>
             </form>
+            <div class="flex gap-2 mt-4">
+                <a href="/admin/orders/<?= (int) $order['id'] ?>/invoice" class="btn btn-secondary btn-sm" target="_blank"><?= View::e(Lang::t('print_invoice')) ?></a>
+                <?php if ($order['status'] !== 'cancelled'): ?>
+                <form method="post" action="/admin/orders/<?= (int) $order['id'] ?>/refund" style="display:inline">
+                    <?= $csrfField ?>
+                    <button type="submit" class="btn btn-danger btn-sm" data-confirm="<?= View::e(Lang::t('confirm_delete')) ?>"><?= View::e(Lang::t('status_cancelled')) ?></button>
+                </form>
+                <?php endif; ?>
+            </div>
         </div>
     </div>
 </div>
