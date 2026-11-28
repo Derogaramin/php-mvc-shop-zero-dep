@@ -15,18 +15,23 @@ use Shop\Controllers\AccountController;
 use Shop\Controllers\AuthController;
 use Shop\Controllers\CartController;
 use Shop\Controllers\CheckoutController;
+use Shop\Controllers\ContactController;
 use Shop\Controllers\HomeController;
 use Shop\Controllers\LanguageController;
 use Shop\Controllers\NewsletterController;
+use Shop\Controllers\PageController;
 use Shop\Controllers\PaymentController;
 use Shop\Controllers\ProductController;
 use Shop\Controllers\ReviewController;
 use Shop\Controllers\SeoController;
+use Shop\Controllers\TrackController;
 use Shop\Controllers\WishlistController;
 use Shop\Controllers\admin\AdminAuditController;
 use Shop\Controllers\admin\AdminCategoryController;
+use Shop\Controllers\admin\AdminContactController;
 use Shop\Controllers\admin\AdminCouponController;
 use Shop\Controllers\admin\AdminOrderController;
+use Shop\Controllers\admin\AdminPageController;
 use Shop\Controllers\admin\AdminProductController;
 use Shop\Controllers\admin\AdminReportController;
 use Shop\Controllers\admin\AdminUserController;
@@ -34,6 +39,7 @@ use Shop\Controllers\admin\DashboardController;
 use Shop\Core\Middleware\AdminMiddleware;
 use Shop\Core\Middleware\AuthMiddleware;
 use Shop\Core\Middleware\CsrfMiddleware;
+use Shop\Core\Middleware\RoleMiddleware;
 use Shop\Core\Middleware\SecurityHeadersMiddleware;
 
 /** @param array{db: Database, view: View, logger: Logger} $deps */
@@ -55,6 +61,9 @@ return static function (Router $r, array $deps): void {
     $review     = new ReviewController($db, $view, $logger);
     $newsletter = new NewsletterController($db, $view, $logger);
     $seo        = new SeoController($db, $view, $logger);
+    $page       = new PageController($db, $view, $logger);
+    $contact    = new ContactController($db, $view, $logger);
+    $track      = new TrackController($db, $view, $logger);
 
     // Admin
     $adminDash  = new DashboardController($db, $view, $logger);
@@ -65,12 +74,18 @@ return static function (Router $r, array $deps): void {
     $adminCoup  = new AdminCouponController($db, $view, $logger);
     $adminReport = new AdminReportController($db, $view, $logger);
     $adminAudit  = new AdminAuditController($db, $view, $logger);
+    $adminContact = new AdminContactController($db, $view, $logger);
+    $adminPage   = new AdminPageController($db, $view, $logger);
 
     // --- Middleware instances ---
     $sec = new SecurityHeadersMiddleware();
     $csrf = new CsrfMiddleware();
     $authMw = new AuthMiddleware();
     $adminMw = new AdminMiddleware();
+    // Role-based middlewares for specific admin sections
+    $staffMw = new RoleMiddleware(['staff', 'accountant', 'admin', 'super_admin']);
+    $accountantMw = new RoleMiddleware(['accountant', 'admin', 'super_admin']);
+    $superAdminMw = new RoleMiddleware(['super_admin']);
 
     // تمام routeها هدر امنیتی می‌گیرند.
     // POSTها CSRF می‌گیرند.
@@ -131,12 +146,35 @@ return static function (Router $r, array $deps): void {
     $r->get('/sitemap.xml', fn() => $sec($_GET, fn() => $seo->sitemap()));
     $r->get('/robots.txt',   fn() => $sec($_GET, fn() => $seo->robots()));
 
-    // ----- Admin -----
-    $r->get('/admin',          fn(array $ctx) => $adminMw($ctx, fn() => $sec($ctx, fn() => $adminDash->index())));
+    // ----- Static pages -----
+    $r->get('/about',           fn() => $sec($_GET, fn() => $page->about()));
+    $r->get('/faq',             fn() => $sec($_GET, fn() => $page->faq()));
+    $r->get('/terms',           fn() => $sec($_GET, fn() => $page->terms()));
+    $r->get('/privacy',         fn() => $sec($_GET, fn() => $page->privacy()));
+    $r->get('/shipping-policy', fn() => $sec($_GET, fn() => $page->shippingPolicy()));
+    $r->get('/returns-policy',  fn() => $sec($_GET, fn() => $page->returnsPolicy()));
+    $r->get('/page/{slug}',     fn(array $ctx) => $sec($ctx, fn() => $page->show($ctx['params']['slug'])));
 
-    // Admin reports + audit
-    $r->get('/admin/reports', fn(array $ctx) => $adminMw($ctx, fn() => $sec($ctx, fn() => $adminReport->index())));
-    $r->get('/admin/audit',   fn(array $ctx) => $adminMw($ctx, fn() => $sec($ctx, fn() => $adminAudit->index())));
+    // ----- Contact -----
+    $r->get('/contact',  fn() => $sec($_GET, fn() => $contact->form()));
+    $r->post('/contact', fn() => $csrf($_GET, fn() => $sec($_GET, fn() => $contact->submit())));
+
+    // ----- Order tracking -----
+    $r->get('/track',  fn() => $sec($_GET, fn() => $track->form()));
+    $r->post('/track', fn() => $csrf($_GET, fn() => $sec($_GET, fn() => $track->search())));
+
+    // ----- Admin -----
+    // Dashboard: staff+ (هرکسی که به پنل مدیریت دسترسی دارد)
+    $r->get('/admin',          fn(array $ctx) => $staffMw($ctx, fn() => $sec($ctx, fn() => $adminDash->index())));
+
+    // Admin reports + audit + contact + pages — role-specific access
+    $r->get('/admin/reports', fn(array $ctx) => $accountantMw($ctx, fn() => $sec($ctx, fn() => $adminReport->index())));
+    $r->get('/admin/audit',   fn(array $ctx) => $accountantMw($ctx, fn() => $sec($ctx, fn() => $adminAudit->index())));
+    $r->get('/admin/contact', fn(array $ctx) => $staffMw($ctx, fn() => $sec($ctx, fn() => $adminContact->index())));
+    $r->post('/admin/contact/{id}/read', fn(array $ctx) => $staffMw($ctx, fn() => $csrf($ctx, fn() => $sec($ctx, fn() => $adminContact->markRead((int) $ctx['params']['id'])))));
+    $r->get('/admin/pages',      fn(array $ctx) => $adminMw($ctx, fn() => $sec($ctx, fn() => $adminPage->index())));
+    $r->get('/admin/pages/new',  fn(array $ctx) => $adminMw($ctx, fn() => $sec($ctx, fn() => $adminPage->createForm())));
+    $r->post('/admin/pages',     fn(array $ctx) => $adminMw($ctx, fn() => $csrf($ctx, fn() => $sec($ctx, fn() => $adminPage->create()))));
 
     // Products
     $r->get('/admin/products',          fn(array $ctx) => $adminMw($ctx, fn() => $sec($ctx, fn() => $adminProd->index())));
@@ -151,16 +189,17 @@ return static function (Router $r, array $deps): void {
     $r->post('/admin/categories',      fn(array $ctx) => $adminMw($ctx, fn() => $csrf($ctx, fn() => $sec($ctx, fn() => $adminCat->create()))));
     $r->post('/admin/categories/{id}/delete', fn(array $ctx) => $adminMw($ctx, fn() => $csrf($ctx, fn() => $sec($ctx, fn() => $adminCat->delete((int) $ctx['params']['id'])))));
 
-    // Orders
-    $r->get('/admin/orders',          fn(array $ctx) => $adminMw($ctx, fn() => $sec($ctx, fn() => $adminOrd->index())));
-    $r->get('/admin/orders/{id}',     fn(array $ctx) => $adminMw($ctx, fn() => $sec($ctx, fn() => $adminOrd->show((int) $ctx['params']['id']))));
-    $r->post('/admin/orders/{id}/status', fn(array $ctx) => $adminMw($ctx, fn() => $csrf($ctx, fn() => $sec($ctx, fn() => $adminOrd->updateStatus((int) $ctx['params']['id'])))));
-    $r->get('/admin/orders/{id}/invoice', fn(array $ctx) => $adminMw($ctx, fn() => $sec($ctx, fn() => $adminOrd->invoice((int) $ctx['params']['id']))));
+    // Orders — staff+ (staff, accountant, admin, super_admin)
+    $r->get('/admin/orders',          fn(array $ctx) => $staffMw($ctx, fn() => $sec($ctx, fn() => $adminOrd->index())));
+    $r->get('/admin/orders/{id}',     fn(array $ctx) => $staffMw($ctx, fn() => $sec($ctx, fn() => $adminOrd->show((int) $ctx['params']['id']))));
+    $r->post('/admin/orders/{id}/status', fn(array $ctx) => $staffMw($ctx, fn() => $csrf($ctx, fn() => $sec($ctx, fn() => $adminOrd->updateStatus((int) $ctx['params']['id'])))));
+    $r->get('/admin/orders/{id}/invoice', fn(array $ctx) => $staffMw($ctx, fn() => $sec($ctx, fn() => $adminOrd->invoice((int) $ctx['params']['id']))));
+    // Refund: only admin+ (staff cannot refund)
     $r->post('/admin/orders/{id}/refund', fn(array $ctx) => $adminMw($ctx, fn() => $csrf($ctx, fn() => $sec($ctx, fn() => $adminOrd->refund((int) $ctx['params']['id'])))));
 
-    // Users
-    $r->get('/admin/users',           fn(array $ctx) => $adminMw($ctx, fn() => $sec($ctx, fn() => $adminUsr->index())));
-    $r->post('/admin/users/{id}/role', fn(array $ctx) => $adminMw($ctx, fn() => $csrf($ctx, fn() => $sec($ctx, fn() => $adminUsr->updateRole((int) $ctx['params']['id'])))));
+    // Users — super_admin only
+    $r->get('/admin/users',           fn(array $ctx) => $superAdminMw($ctx, fn() => $sec($ctx, fn() => $adminUsr->index())));
+    $r->post('/admin/users/{id}/role', fn(array $ctx) => $superAdminMw($ctx, fn() => $csrf($ctx, fn() => $sec($ctx, fn() => $adminUsr->updateRole((int) $ctx['params']['id'])))));
 
     // Coupons
     $r->get('/admin/coupons',         fn(array $ctx) => $adminMw($ctx, fn() => $sec($ctx, fn() => $adminCoup->index())));

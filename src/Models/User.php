@@ -77,7 +77,7 @@ final class User extends BaseModel
 
     public function updateRole(int $id, string $role): int
     {
-        if (!in_array($role, ['customer', 'admin'], true)) {
+        if (!in_array($role, ['customer', 'staff', 'accountant', 'admin', 'super_admin'], true)) {
             return 0;
         }
         return $this->db->execute(
@@ -88,11 +88,25 @@ final class User extends BaseModel
 
     public function admins(): array
     {
-        return $this->db->query("SELECT id, name, email, role FROM users WHERE role = 'admin' ORDER BY id");
+        return $this->db->query(
+            "SELECT id, name, email, role FROM users WHERE role IN ('admin', 'super_admin') ORDER BY id"
+        );
     }
 
     public function customers(): array
     {
-        return $this->db->query("SELECT id, name, email, role, created_at FROM users WHERE role = 'customer' ORDER BY id DESC");
+        return $this->db->query(
+            "SELECT id, name, email, role, created_at FROM users WHERE role = 'customer' ORDER BY id DESC"
+        );
+    }
+
+    /** همه کاربران با نقش‌های مدیریتی (staff+). */
+    public function staffMembers(): array
+    {
+        return $this->db->query(
+            "SELECT id, name, email, role, phone, created_at FROM users
+             WHERE role IN ('staff', 'accountant', 'admin', 'super_admin')
+             ORDER BY FIELD(role, 'super_admin', 'admin', 'accountant', 'staff'), id"
+        );
     }
 }

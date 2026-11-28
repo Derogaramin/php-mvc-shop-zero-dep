@@ -3,10 +3,10 @@ const { test, expect } = require('@playwright/test');
 
 test.describe('Admin panel', () => {
     test.beforeEach(async ({ page }) => {
-        // Login as admin before each test
+        // Login as super_admin before each test (has full access to all admin sections)
         await page.goto('/login');
-        await page.fill('input[name="email"]', 'admin@shop.local');
-        await page.fill('input[name="password"]', 'admin1234');
+        await page.fill('input[name="email"]', 'super@shop.local');
+        await page.fill('input[name="password"]', 'super1234');
         await page.click('button[type="submit"]');
         await page.waitForURL(/\/account|\/admin/);
     });
@@ -77,10 +77,11 @@ test.describe('Admin panel', () => {
         expect(tableRows + emptyMessage).toBeGreaterThan(0);
     });
 
-    test('admin users list shows all 2 seeded users', async ({ page }) => {
+    test('admin users list shows all 5 seeded users', async ({ page }) => {
         await page.goto('/admin/users');
         const rowCount = await page.locator('.table tbody tr').count();
-        expect(rowCount).toBeGreaterThanOrEqual(2);
+        // super_admin, admin, accountant, staff, customer = 5 users
+        expect(rowCount).toBeGreaterThanOrEqual(5);
     });
 
     test('admin coupons list shows the 2 seeded coupons', async ({ page }) => {
@@ -96,15 +97,57 @@ test.describe('Admin panel', () => {
     test('non-admin user cannot access admin panel', async ({ browser }) => {
         const context = await browser.newContext();
         const page = await context.newPage();
-        // Login as customer
+        // Login as customer (role=customer, no admin access)
         await page.goto('/login');
         await page.fill('input[name="email"]', 'customer@shop.local');
         await page.fill('input[name="password"]', 'customer1234');
         await page.click('button[type="submit"]');
         await page.waitForURL(/\/account/);
-        // Try to access admin
+        // Try to access admin dashboard — customer should get 403
         const response = await page.goto('/admin');
         expect(response.status()).toBe(403);
+        await context.close();
+    });
+
+    test('staff role can access dashboard+orders but not users', async ({ browser }) => {
+        const context = await browser.newContext();
+        const page = await context.newPage();
+        // Login as staff
+        await page.goto('/login');
+        await page.fill('input[name="email"]', 'staff@shop.local');
+        await page.fill('input[name="password"]', 'staff1234');
+        await page.click('button[type="submit"]');
+        await page.waitForURL(/\/account/);
+        // Staff should access dashboard
+        const dashResp = await page.goto('/admin');
+        expect(dashResp.status()).toBe(200);
+        // Staff should access orders
+        const ordersResp = await page.goto('/admin/orders');
+        expect(ordersResp.status()).toBe(200);
+        // Staff should NOT access users (super_admin only)
+        const usersResp = await page.goto('/admin/users');
+        expect(usersResp.status()).toBe(403);
+        await context.close();
+    });
+
+    test('accountant role can access reports+audit but not products', async ({ browser }) => {
+        const context = await browser.newContext();
+        const page = await context.newPage();
+        // Login as accountant
+        await page.goto('/login');
+        await page.fill('input[name="email"]', 'accountant@shop.local');
+        await page.fill('input[name="password"]', 'acc1234');
+        await page.click('button[type="submit"]');
+        await page.waitForURL(/\/account/);
+        // Accountant should access reports
+        const reportsResp = await page.goto('/admin/reports');
+        expect(reportsResp.status()).toBe(200);
+        // Accountant should access audit
+        const auditResp = await page.goto('/admin/audit');
+        expect(auditResp.status()).toBe(200);
+        // Accountant should NOT access products (admin+ only)
+        const productsResp = await page.goto('/admin/products');
+        expect(productsResp.status()).toBe(403);
         await context.close();
     });
 
