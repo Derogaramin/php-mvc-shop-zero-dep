@@ -62,6 +62,20 @@ final class CheckoutController extends BaseController
         ]);
     }
 
+    /** محاسبه تخفیف برای کوپن ذخیره‌شده در session (برای نمایش در صفحه checkout). */
+    private function discountForCoupon(string $couponCode, int $subtotal): int
+    {
+        if ($couponCode === '') {
+            return 0;
+        }
+        $couponModel = new Coupon($this->db);
+        $result = $couponModel->validate($couponCode, $subtotal);
+        if (!$result['ok']) {
+            return 0;
+        }
+        return $couponModel->computeDiscount($result['coupon'], $subtotal);
+    }
+
     public function address(): void
     {
         // ذخیره آدرس انتخابی یا新建
@@ -75,7 +89,13 @@ final class CheckoutController extends BaseController
 
         $addressModel = new Address($this->db);
         if ($addressId <= 0) {
-            $v = new Validator(compact('fullName', 'phone', 'line1', 'city'));
+            // Use snake_case keys to match the validator field names
+            $v = new Validator([
+                'full_name' => $fullName,
+                'phone'     => $phone,
+                'line1'     => $line1,
+                'city'      => $city,
+            ]);
             $v->required('full_name')->length('full_name', 2, 120)
               ->required('phone')->length('phone', 6, 20)
               ->required('line1')->length('line1', 5, 255)

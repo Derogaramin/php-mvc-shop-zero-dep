@@ -17,7 +17,7 @@ final class SecurityHeadersMiddleware
     public function __invoke(array $ctx, callable $next): void
     {
         $reportOnly = getenv('SEC_CSP_REPORT_ONLY') === 'true';
-        $csp = implode('; ', [
+        $cspValue = implode('; ', [
             "default-src 'self'",
             "img-src 'self' data: https:",
             "style-src 'self' 'unsafe-inline'",
@@ -28,7 +28,8 @@ final class SecurityHeadersMiddleware
             "base-uri 'self'",
             "form-action 'self'",
         ]);
-        header($csp, $reportOnly);
+        $cspHeader = ($reportOnly ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy') . ': ' . $cspValue;
+        header($cspHeader);
         header('X-Content-Type-Options: nosniff');
         header('X-Frame-Options: DENY');
         header('Referrer-Policy: strict-origin-when-cross-origin');

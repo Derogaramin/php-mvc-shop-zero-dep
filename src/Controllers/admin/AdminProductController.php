@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bazarche\Controllers\admin;
 
+use Auth;
 use Bazarche\Models\Category;
 use Bazarche\Models\Product;
 use BaseController;
