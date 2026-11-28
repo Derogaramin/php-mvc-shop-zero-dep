@@ -23,9 +23,9 @@ $stock = (int) $product['stock'];
             <div class="price"><?= Lang::money((int) $product['price_irr']) ?></div>
             <div class="mb-4">
                 <?php if ($stock > 5): ?>
-                    <span class="stock-badge stock-in"><?= View::e(Lang::t('in_stock')) ?>: <?= $stock ?></span>
+                    <span class="stock-badge stock-in"><?= View::e(Lang::t('in_stock')) ?>: <?= View::e((string) $stock) ?></span>
                 <?php elseif ($stock > 0): ?>
-                    <span class="stock-badge stock-low"><?= View::e(Lang::t('low_stock')) ?>: <?= $stock ?></span>
+                    <span class="stock-badge stock-low"><?= View::e(Lang::t('low_stock')) ?>: <?= View::e((string) $stock) ?></span>
                 <?php else: ?>
                     <span class="stock-badge stock-out"><?= View::e(Lang::t('out_of_stock')) ?></span>
                 <?php endif; ?>
@@ -36,7 +36,7 @@ $stock = (int) $product['stock'];
                     <input type="hidden" name="product_id" value="<?= (int) $product['id'] ?>">
                     <div class="form-group" style="margin:0">
                         <label><?= View::e(Lang::t('quantity')) ?></label>
-                        <input type="number" name="qty" value="1" min="1" max="<?= $stock ?>" class="form-control qty-input">
+                        <input type="number" name="qty" value="1" min="1" max="<?= View::e((string) $stock) ?>" class="form-control qty-input">
                     </div>
                     <div class="form-group" style="margin:0;align-self:flex-end">
                         <button type="submit" class="btn btn-primary btn-lg"><?= View::e(Lang::t('add_to_cart')) ?></button>
