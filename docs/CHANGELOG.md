@@ -1,0 +1,126 @@
+# Changelog — Bazarche
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] — 2026-11-28
+
+### Added — Architecture
+- Pure MVC architecture with zero external dependencies (no Composer, no vendor/)
+- Hand-written autoloader (PSR-4-like, no Composer)
+- Hand-written Router with segment-by-segment matching (no regex), middleware pipeline
+- Hand-written DI container for 4 wired singletons
+- 7 Architecture Decision Records (ADR-0001..0007)
+- Profile `full` (all 10 phases F1–F10 of php-zero-dep skill)
+
+### Added — Storefront
+- Home page with featured products, latest products, category tiles
+- Product list with pagination (12 per page) and category filter
+- Product detail page with gallery, price, stock badge, add-to-cart
+- Search products by title/description (fa + en, LIKE with ESCAPE)
+- Category browsing `/category/{slug}`
+- Cart add / update quantity / remove (session-based with DB-priced subtotal)
+- Bilingual fa/en with RTL/LTR layout switch persisted in session
+- Currency display: IRR (Toman) for fa, USD for en (1 USD = 60,000 IRR display rate)
+
+### Added — Authentication
+- Register with Argon2id password hashing
+- Login with rate limit (5 attempts per 10 minutes, session counter)
+- Session regenerated on login (prevents session fixation)
+- Logout destroys session
+- Forgot password → one-time HMAC-signed token (32-byte random, sha256 hashed, 15-min TTL, single-use)
+- Reset password with token verification via hash_equals
+- No email enumeration in forgot-password endpoint
+
+### Added — Checkout & payment
+- Multi-step checkout: shipping address → review → place order
+- Address form (full_name, phone, line1, city, postal_code) with validation
+- Tax 9% on subtotal-after-discount (configurable via STORE_TAX_RATE)
+- Flat shipping 45,000 IRR (configurable via STORE_SHIPPING_FLAT)
+- Coupon codes (percent or fixed, min_subtotal, usage_limit, expires_at)
+- Order placement is transactional (atomic stock decrement, coupon usage log)
+- Tracking number format: BZ-YYYYMMDD-NNNNN
+- Mock payment gateway with HMAC-SHA256 signed redirect + callback
+- Idempotent payment callback (second hit returns same success result)
+- Payment signature tamper detection (verified by E2E test)
+
+### Added — Admin panel
+- Dashboard with 6 KPI cards (orders today, revenue today, pending orders, total revenue, products, users)
+- Recent 5 orders table + low-stock products table
+- Products CRUD (title fa/en, slug, price_irr, stock, image_url, description fa/en, featured)
+- Categories CRUD (slug, name fa/en, sort_order, parent_id)
+- Orders list with status filter (all/pending/paid/shipped/delivered/cancelled)
+- Order detail view with items + totals + status update form
+- Users list with inline role change (customer/admin)
+- Coupons CRUD (code, type percent/fixed, value, min_subtotal, expires_at, usage_limit)
+
+### Added — Security
+- Argon2id for all password hashing (PASSWORD_ARGON2ID)
+- CSRF tokens: HMAC-SHA256(session_id, APP_KEY), verified via hash_equals
+- 100% PDO Prepared Statements (no string concatenation in SQL)
+- All view output escaped via View::e() (htmlspecialchars ENT_QUOTES|ENT_SUBSTITUTE UTF-8)
+- Session cookies: HttpOnly + Secure (auto-disabled on HTTP for dev) + SameSite=Strict
+- Security headers middleware: CSP, HSTS (HTTPS only), X-Content-Type-Options nosniff, X-Frame-Options DENY, Referrer-Policy strict-origin-when-cross-origin
+- No forbidden functions (eval, exec, shell_exec, system, passthru, proc_open, popen) — verified by security-audit
+- Logger redacts password/token/secret/key/api_key in context
+- AuthMiddleware redirects unauthenticated users to /login?next=...
+- AdminMiddleware returns 403 for non-admin users
+
+### Added — Database
+- 10 dialect-aware migrations (SQLite + MySQL DDL, same code path)
+  - users, categories, products, addresses, orders, order_items, coupons,
+    coupon_usages, payments, password_resets, migrations (meta table)
+- Migration runner tracks applied versions in `migrations` table
+- Seed script creates admin + customer (Argon2id), 5 categories, 20 products, 2 coupons
+
+### Added — Testing
+- Smoke test (22 checks): DB, schema, Argon2id, autoloader, models, CSRF, view, logger, payment HMAC, tax compute, i18n
+- Security audit (10 checks): zero-composer, .env gitignored, strict_types, forbidden functions, SQL interpolation, view escaping, Argon2id, session cookie, CSRF HMAC, security headers
+- Playwright E2E tests (29 tests across 4 spec files):
+  - storefront.spec.js (10): home, products, product detail, cart, search, category, language switch, 404, CSRF token, security headers
+  - auth.spec.js (6): login, add to cart, anonymous checkout redirect, checkout form, register validation, logout
+  - admin.spec.js (10): dashboard, products list, product form, create product, categories, orders, users, coupons, non-admin 403, anonymous redirect
+  - checkout.spec.js (3): full purchase flow, idempotent callback, bad signature rejection
+- 22 Chromium screenshots covering all key pages (fa + en, customer + admin)
+
+### Added — Documentation
+- requirements.md (atomic SF/AU/CO/AD tasks + NF-01..14)
+- design-draft.md (architecture, schema, security model, routing table)
+- design-approved.md (council sign-off)
+- 7 ADRs (Pure MVC, Zero-dep, SQLite+MySQL, Argon2id, HMAC CSRF, Mock gateway, Bilingual i18n)
+- review.md (F5 code review)
+- test-report.md (F6 test results)
+- security-signoff.md (F7 OWASP Top 10 mapping)
+- README.md (product README)
+- RELEASE.md (release preparation)
+- CHANGELOG.md (this file)
+
+### Fixed
+- AdminProductController::create() — added `use Auth;` import (class is in global namespace)
+- CheckoutController::index() — added missing `discountForCoupon()` private method
+- CheckoutController::address() — fixed validator field name mismatch (compact() created camelCase keys but validator was called with snake_case)
+- SecurityHeadersMiddleware — fixed CSP header construction (was missing `Content-Security-Policy:` prefix)
+- PaymentController::redirect() — renamed to `showMock()` to avoid signature clash with BaseController::redirect(string $path)
+- products/show.php — wrapped 3 unescaped `$stock` outputs with `View::e((string) $stock)`
+- Migrations 0005/0006 — split compound CREATE statements into separate migrations 0009/0010 (SQLite only runs first CREATE per execute() call)
+
+### Security
+- All 14 php-zero-dep skill hard-constraints enforced (see security-signoff.md)
+- All 10 OWASP Top 10 risks mitigated
+- 7 specific security test categories pass (authentication, authorization, CSRF, SQL injection, XSS, payment integrity, password reset)
+
+### Limitations (explicitly documented)
+- Mock payment gateway only (no real bank integration)
+- No email sending (password reset link shown in flash during debug mode)
+- No file upload (image URL field only)
+- No full-text search (LIKE-based)
+- No inventory history (only current stock)
+- No multi-currency rate conversion (display only, 1 USD = 60,000 IRR hardcoded)
+
+### Atomic commits
+22 atomic commits from project scaffold to release tag. Each commit is one logical change
+with descriptive message following Conventional Commits style.
