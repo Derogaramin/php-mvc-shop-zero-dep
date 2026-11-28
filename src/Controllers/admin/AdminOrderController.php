@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Shop\Controllers\admin;
 
+use Auth;
 use Shop\Models\Order;
+use Shop\Models\AuditLog;
 use BaseController;
 use Database;
 use Lang;
@@ -59,9 +61,40 @@ final class AdminOrderController extends BaseController
         if ($updated === 0) {
             $this->flash(Lang::t('invalid_status'), 'error');
         } else {
+            $user = Auth::user();
+            AuditLog::record($this->db, (int) ($user['id'] ?? 0), (string) ($user['name'] ?? 'admin'), 'order.status', "order:{$id} -> {$status}", ['order_id' => $id, 'status' => $status]);
             $this->logger->info('order status changed', ['order_id' => $id, 'status' => $status]);
             $this->flash(Lang::t('order_status_updated'), 'success');
         }
+        Response::redirect('/admin/orders/' . $id);
+    }
+
+    public function invoice(int $id): void
+    {
+        $orderModel = new Order($this->db);
+        $order = $orderModel->findWithCustomer($id);
+        if ($order === null) {
+            Response::abort(404, 'order not found');
+        }
+        $items = $orderModel->items($id);
+        // فاکتور مستقل از layout اصلی — یک صفحه قابل چاپ
+        $html = $this->view->render('admin/orders/invoice', [
+            'order'      => $order,
+            'items'      => $items,
+            'csrfField'  => Csrf::field(),
+            'currentUser' => Auth::user(),
+        ]);
+        Response::html($html);
+    }
+
+    public function refund(int $id): void
+    {
+        $orderModel = new Order($this->db);
+        $updated = $orderModel->updateStatus($id, 'cancelled');
+        $user = Auth::user();
+        AuditLog::record($this->db, (int) ($user['id'] ?? 0), (string) ($user['name'] ?? 'admin'), 'order.refund', "order:{$id}", ['order_id' => $id]);
+        $this->logger->info('order refunded', ['order_id' => $id, 'admin' => $user['id'] ?? 0]);
+        $this->flash($updated > 0 ? Lang::t('order_status_updated') : Lang::t('invalid_status'), $updated > 0 ? 'success' : 'error');
         Response::redirect('/admin/orders/' . $id);
     }
 }

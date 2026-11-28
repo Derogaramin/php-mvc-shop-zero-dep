@@ -27,6 +27,8 @@
             <li><a href="/admin/orders" class="<?= $activeNav === 'orders' ? 'active' : '' ?>"><?= View::e(Lang::t('orders')) ?></a></li>
             <li><a href="/admin/users" class="<?= $activeNav === 'users' ? 'active' : '' ?>"><?= View::e(Lang::t('users')) ?></a></li>
             <li><a href="/admin/coupons" class="<?= $activeNav === 'coupons' ? 'active' : '' ?>"><?= View::e(Lang::t('coupons')) ?></a></li>
+            <li><a href="/admin/reports" class="<?= $activeNav === 'reports' ? 'active' : '' ?>"><?= View::e(Lang::t('sales_report')) ?></a></li>
+            <li><a href="/admin/audit" class="<?= $activeNav === 'audit' ? 'active' : '' ?>"><?= View::e(Lang::t('audit_log')) ?></a></li>
         </ul>
     </aside>
     <main class="admin-content">

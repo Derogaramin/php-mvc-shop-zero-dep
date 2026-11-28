@@ -32,6 +32,9 @@
                 <?= View::e(Lang::t('cart')) ?>
             </a>
             <?php if ($currentUser !== null): ?>
+                <a href="/wishlist" class="icon-btn" title="<?= View::e(Lang::t('wishlist')) ?>">♥</a>
+            <?php endif; ?>
+            <?php if ($currentUser !== null): ?>
                 <a href="/account" class="icon-btn"><?= View::e($currentUser['name']) ?></a>
                 <a href="/logout" class="icon-btn"><?= View::e(Lang::t('logout')) ?></a>
                 <?php if (($currentUser['role'] ?? '') === 'admin'): ?>
@@ -97,6 +100,15 @@
         <div class="footer-bottom">
             &copy; <?= date('Y') ?> <?= View::e(Lang::t('store_name')) ?> ·
             <span>Built with pure PHP MVC, zero-dependency</span>
+        </div>
+        <div class="footer-newsletter" style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border);text-align:center">
+            <h4 style="margin-bottom:4px"><?= View::e(Lang::t('newsletter')) ?></h4>
+            <p style="color:var(--text-muted);font-size:13px;margin-bottom:12px"><?= View::e(Lang::t('newsletter_prompt')) ?></p>
+            <form method="post" action="/newsletter/subscribe" style="display:flex;gap:8px;max-width:400px;margin:0 auto">
+                <?= $csrfField ?>
+                <input type="email" name="email" placeholder="<?= View::e(Lang::t('newsletter_email')) ?>" class="form-control" required>
+                <button type="submit" class="btn btn-primary"><?= View::e(Lang::t('subscribe')) ?></button>
+            </form>
         </div>
     </div>
 </footer>

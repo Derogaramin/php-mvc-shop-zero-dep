@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Shop\Controllers;
 
+use Auth;
+use RecentlyViewed;
+use Wishlist;
 use Shop\Models\Category;
 use Shop\Models\Product;
+use Shop\Models\Review;
 use BaseController;
 use Database;
 use Lang;
@@ -48,6 +52,7 @@ final class ProductController extends BaseController
     {
         $productModel = new Product($this->db);
         $categoryModel = new Category($this->db);
+        $reviewModel = new Review($this->db);
 
         $product = $productModel->findBySlug($slug);
         if ($product === null) {
@@ -56,13 +61,35 @@ final class ProductController extends BaseController
             return;
         }
         $related = $productModel->paginate(1, 4, (int) $product['category_id']);
+        $reviews = $reviewModel->forProduct((int) $product['id']);
+        $ratingSummary = $reviewModel->ratingSummary((int) $product['id']);
+
+        // ثبت در محصولات اخیراً مشاهده‌شده
+        RecentlyViewed::record((int) $product['id']);
+        $recentlyViewed = RecentlyViewed::products($this->db, (int) $product['id']);
+
+        // آیا کاربر این محصول را در علاقه‌مندی‌ها دارد؟
+        $inWishlist = Auth::check() && Wishlist::has((int) $product['id']);
+
+        // آیا کاربر اجازه ثبت نظر دارد؟ (محصول را خریده باشد و قبلاً نظر نداده)
+        $canReview = false;
+        if (Auth::check()) {
+            $user = Auth::user();
+            $canReview = $reviewModel->findUserReview((int) $product['id'], (int) $user['id']) === null
+                && $reviewModel->userPurchasedProduct((int) $user['id'], (int) $product['id']);
+        }
 
         $this->render('products/show', [
-            'product'    => $product,
-            'related'    => $related,
-            'categories' => $categoryModel->allWithCounts(),
-            'pageTitle'  => ($product['title_' . Lang::current()] ?? $product['title_fa']) . ' — ' . Lang::t('store_name'),
-            'activeNav'  => 'products',
+            'product'        => $product,
+            'related'        => $related,
+            'categories'     => $categoryModel->allWithCounts(),
+            'reviews'        => $reviews,
+            'ratingSummary'  => $ratingSummary,
+            'recentlyViewed' => $recentlyViewed,
+            'inWishlist'     => $inWishlist,
+            'canReview'      => $canReview,
+            'pageTitle'      => ($product['title_' . Lang::current()] ?? $product['title_fa']) . ' — ' . Lang::t('store_name'),
+            'activeNav'      => 'products',
         ]);
     }
 

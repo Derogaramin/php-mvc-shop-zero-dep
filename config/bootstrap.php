@@ -96,6 +96,9 @@ $logger = new \Logger(dirname(__DIR__) . '/storage/logs/app.log', getenv('APP_DE
 $dispatch = $dispatch ?? true;
 if ($dispatch) {
     $router = new \Router();
+    // Maintenance middleware runs FIRST — short-circuits to 503 page if flag exists.
+    $maintenance = new \Shop\Core\Middleware\MaintenanceMiddleware();
+    $router->use($maintenance);
     $routesLoader = require $configDir . '/routes.php';
     $routesLoader($router, ['db' => $db, 'view' => $view, 'logger' => $logger]);
 

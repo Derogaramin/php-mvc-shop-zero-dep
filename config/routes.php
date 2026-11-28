@@ -17,12 +17,18 @@ use Shop\Controllers\CartController;
 use Shop\Controllers\CheckoutController;
 use Shop\Controllers\HomeController;
 use Shop\Controllers\LanguageController;
+use Shop\Controllers\NewsletterController;
 use Shop\Controllers\PaymentController;
 use Shop\Controllers\ProductController;
+use Shop\Controllers\ReviewController;
+use Shop\Controllers\SeoController;
+use Shop\Controllers\WishlistController;
+use Shop\Controllers\admin\AdminAuditController;
 use Shop\Controllers\admin\AdminCategoryController;
 use Shop\Controllers\admin\AdminCouponController;
 use Shop\Controllers\admin\AdminOrderController;
 use Shop\Controllers\admin\AdminProductController;
+use Shop\Controllers\admin\AdminReportController;
 use Shop\Controllers\admin\AdminUserController;
 use Shop\Controllers\admin\DashboardController;
 use Shop\Core\Middleware\AdminMiddleware;
@@ -45,6 +51,10 @@ return static function (Router $r, array $deps): void {
     $checkout   = new CheckoutController($db, $view, $logger);
     $payment    = new PaymentController($db, $view, $logger);
     $lang       = new LanguageController($db, $view, $logger);
+    $wishlist   = new WishlistController($db, $view, $logger);
+    $review     = new ReviewController($db, $view, $logger);
+    $newsletter = new NewsletterController($db, $view, $logger);
+    $seo        = new SeoController($db, $view, $logger);
 
     // Admin
     $adminDash  = new DashboardController($db, $view, $logger);
@@ -53,6 +63,8 @@ return static function (Router $r, array $deps): void {
     $adminOrd   = new AdminOrderController($db, $view, $logger);
     $adminUsr   = new AdminUserController($db, $view, $logger);
     $adminCoup  = new AdminCouponController($db, $view, $logger);
+    $adminReport = new AdminReportController($db, $view, $logger);
+    $adminAudit  = new AdminAuditController($db, $view, $logger);
 
     // --- Middleware instances ---
     $sec = new SecurityHeadersMiddleware();
@@ -104,8 +116,27 @@ return static function (Router $r, array $deps): void {
     // ----- Language switch -----
     $r->get('/lang/{lang}', fn(array $ctx) => $sec($ctx, fn() => $lang->switch($ctx['params']['lang'])));
 
+    // ----- Wishlist -----
+    $r->get('/wishlist',          fn() => $sec($_GET, fn() => $wishlist->index()));
+    $r->post('/wishlist/add',     fn() => $csrf($_GET, fn() => $sec($_GET, fn() => $wishlist->add())));
+    $r->post('/wishlist/remove/{id}', fn(array $ctx) => $csrf($ctx, fn() => $sec($ctx, fn() => $wishlist->remove((int) $ctx['params']['id']))));
+
+    // ----- Newsletter -----
+    $r->post('/newsletter/subscribe', fn() => $csrf($_GET, fn() => $sec($_GET, fn() => $newsletter->subscribe())));
+
+    // ----- Product reviews -----
+    $r->post('/product/{slug}/review', fn(array $ctx) => $csrf($ctx, fn() => $authMw($ctx, fn() => $sec($ctx, fn() => $review->store($ctx['params']['slug'])))));
+
+    // ----- SEO -----
+    $r->get('/sitemap.xml', fn() => $sec($_GET, fn() => $seo->sitemap()));
+    $r->get('/robots.txt',   fn() => $sec($_GET, fn() => $seo->robots()));
+
     // ----- Admin -----
     $r->get('/admin',          fn(array $ctx) => $adminMw($ctx, fn() => $sec($ctx, fn() => $adminDash->index())));
+
+    // Admin reports + audit
+    $r->get('/admin/reports', fn(array $ctx) => $adminMw($ctx, fn() => $sec($ctx, fn() => $adminReport->index())));
+    $r->get('/admin/audit',   fn(array $ctx) => $adminMw($ctx, fn() => $sec($ctx, fn() => $adminAudit->index())));
 
     // Products
     $r->get('/admin/products',          fn(array $ctx) => $adminMw($ctx, fn() => $sec($ctx, fn() => $adminProd->index())));
@@ -124,6 +155,8 @@ return static function (Router $r, array $deps): void {
     $r->get('/admin/orders',          fn(array $ctx) => $adminMw($ctx, fn() => $sec($ctx, fn() => $adminOrd->index())));
     $r->get('/admin/orders/{id}',     fn(array $ctx) => $adminMw($ctx, fn() => $sec($ctx, fn() => $adminOrd->show((int) $ctx['params']['id']))));
     $r->post('/admin/orders/{id}/status', fn(array $ctx) => $adminMw($ctx, fn() => $csrf($ctx, fn() => $sec($ctx, fn() => $adminOrd->updateStatus((int) $ctx['params']['id'])))));
+    $r->get('/admin/orders/{id}/invoice', fn(array $ctx) => $adminMw($ctx, fn() => $sec($ctx, fn() => $adminOrd->invoice((int) $ctx['params']['id']))));
+    $r->post('/admin/orders/{id}/refund', fn(array $ctx) => $adminMw($ctx, fn() => $csrf($ctx, fn() => $sec($ctx, fn() => $adminOrd->refund((int) $ctx['params']['id'])))));
 
     // Users
     $r->get('/admin/users',           fn(array $ctx) => $adminMw($ctx, fn() => $sec($ctx, fn() => $adminUsr->index())));
