@@ -11,7 +11,8 @@ declare(strict_types=1);
  * @security-level data
  */
 
-require __DIR__ . '/../public/index.php';
+$dispatch = false;
+require __DIR__ . '/../config/bootstrap.php';
 
 $migrationFiles = glob(__DIR__ . '/../src/Migrations/*.php');
 sort($migrationFiles);
