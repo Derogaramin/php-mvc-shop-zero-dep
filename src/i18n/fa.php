@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 /**
- * دیکشنری فارسی — Bazarche.
+ * دیکشنری فارسی — Shop.
  *
  * @return array<string, string>
- * @package Bazarche\i18n
+ * @package Shop\i18n
  * @version 0.1.0
  */
 return [
     // Brand
-    'store_name'        => 'بازارچه',
+    'store_name'        => 'فروشگاه',
     'tagline'           => 'فروشگاه آنلاین با ارسال سریع',
     'admin_panel'       => 'پنل مدیریت',
 

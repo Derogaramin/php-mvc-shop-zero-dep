@@ -6,7 +6,7 @@ declare(strict_types=1);
  * Migration runner — فایل‌های src/Migrations/*.php به ترتیب نام اجرا می‌کند.
  * هر کلاس یک متد up با کلیدهای 'sqlite' و 'mysql' دارد.
  *
- * @package Bazarche\Scripts
+ * @package Shop\Scripts
  * @version 0.1.0
  * @security-level data
  */

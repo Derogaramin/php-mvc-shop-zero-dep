@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Bazarche\Core\Middleware;
+namespace Shop\Core\Middleware;
 
 use Auth;
 
@@ -10,7 +10,7 @@ use Auth;
  * Middleware احراز هویت کاربر — اگر login نکرده، redirect به /login.
  * URL بعدی در query param next نگه‌داری می‌شود.
  *
- * @package Bazarche\Core\Middleware
+ * @package Shop\Core\Middleware
  * @version 0.1.0
  * @security-level security
  */

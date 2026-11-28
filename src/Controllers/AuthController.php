@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Bazarche\Controllers;
+namespace Shop\Controllers;
 
 use Auth;
 use BaseController;
-use Bazarche\Models\PasswordReset;
-use Bazarche\Models\User;
+use Shop\Models\PasswordReset;
+use Shop\Models\User;
 use Database;
 use Lang;
 use Logger;
@@ -20,7 +20,7 @@ use View;
 /**
  * کنترلر احراز هویت: ثبت‌نام، ورود، خروج، فراموشی رمز.
  *
- * @package Bazarche\Controllers
+ * @package Shop\Controllers
  * @version 0.1.0
  * @security-level security
  */

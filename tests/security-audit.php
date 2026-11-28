@@ -6,7 +6,7 @@ declare(strict_types=1);
  * Security audit — ممیزی ایستا: zero-composer، strict_types،
  * توابع ممنوع، Prepared Statements، escape در views.
  *
- * @package Bazarche\Tests
+ * @package Shop\Tests
  * @version 0.1.0
  * @security-level security
  */
@@ -236,7 +236,7 @@ if (is_file("$root/src/Core/Middleware/SecurityHeadersMiddleware.php")) {
 
 // --- Report ---
 echo str_pad('', 70, '=') . "\n";
-echo "Bazarche Security Audit\n";
+echo "Shop Security Audit\n";
 echo str_pad('', 70, '=') . "\n";
 foreach ($checks as [$name, $status]) {
     printf("  %-40s %s\n", $name, $status);

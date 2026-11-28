@@ -7,7 +7,7 @@ declare(strict_types=1);
  *
  * قواعد SPEC: همه کوئری‌ها Prepared Statement؛ هرگز الحاق رشته.
  *
- * @package Bazarche\Core
+ * @package Shop\Core
  * @version 0.1.0
  * @security-level data
  */

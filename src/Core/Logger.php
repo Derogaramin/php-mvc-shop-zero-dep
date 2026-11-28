@@ -6,7 +6,7 @@ declare(strict_types=1);
  * لاگر فایل‌محور با ۸ سطح PSR-3 و پاک‌سازی داده حساس.
  * کلیدهای password/token/secret/key/api_key در context هرگز لاگ نمی‌شوند.
  *
- * @package Bazarche\Core
+ * @package Shop\Core
  * @version 0.1.0
  * @security-level security
  */

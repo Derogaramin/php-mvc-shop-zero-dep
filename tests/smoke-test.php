@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 /**
- * Smoke test — بررسی اسکلت‌های Bazarche در حالت اجرایی.
+ * Smoke test — بررسی اسکلت‌های Shop در حالت اجرایی.
  * اجرا: php tests/smoke-test.php
  *
- * @package Bazarche\Tests
+ * @package Shop\Tests
  * @version 0.1.0
  * @security-level core
  */
@@ -49,7 +49,7 @@ if (defined('PASSWORD_ARGON2ID')) {
 }
 
 // --- 4. Autoloader loads a controller class ---
-if (class_exists(\Bazarche\Controllers\HomeController::class)) {
+if (class_exists(\Shop\Controllers\HomeController::class)) {
     $checks[] = ['HomeController loaded', 'PASS'];
 } else {
     $checks[] = ['HomeController loaded', 'FAIL'];
@@ -58,7 +58,7 @@ if (class_exists(\Bazarche\Controllers\HomeController::class)) {
 
 // --- 5. Models work ---
 try {
-    $p = new \Bazarche\Models\Product($db);
+    $p = new \Shop\Models\Product($db);
     $count = $p->count();
     $checks[] = ['Product model', $count > 0 ? "PASS ($count products)" : 'FAIL'];
     if ($count === 0) { $failures++; }
@@ -100,9 +100,9 @@ try {
 
 // --- 9. PaymentGateway HMAC sign + verify ---
 try {
-    $url = \Bazarche\Services\PaymentGateway::initiate(42, 100000);
+    $url = \Shop\Services\PaymentGateway::initiate(42, 100000);
     parse_str(parse_url($url, PHP_URL_QUERY), $q);
-    $result = \Bazarche\Services\PaymentGateway::verifyCallback($q);
+    $result = \Shop\Services\PaymentGateway::verifyCallback($q);
     $checks[] = ['PaymentGateway HMAC', $result['ok'] ? 'PASS' : 'FAIL: ' . $result['reason']];
     if (!$result['ok']) { $failures++; }
 } catch (\Throwable $e) {
@@ -112,7 +112,7 @@ try {
 
 // --- 10. TaxService computes ---
 try {
-    $t = \Bazarche\Services\TaxService::compute(['subtotal' => 1000000, 'discount' => 100000]);
+    $t = \Shop\Services\TaxService::compute(['subtotal' => 1000000, 'discount' => 100000]);
     $expectedTax = (int) round(900000 * 0.09);
     $expectedTotal = 900000 + $expectedTax + 45000;
     $checks[] = ['TaxService compute', $t['total'] === $expectedTotal ? 'PASS' : 'FAIL'];
@@ -133,7 +133,7 @@ if ($keysFa < 100 || $keysEn < 100) { $failures++; }
 
 // --- Report ---
 echo str_pad('', 60, '=') . "\n";
-echo "Bazarche Smoke Test\n";
+echo "Shop Smoke Test\n";
 echo str_pad('', 60, '=') . "\n";
 foreach ($checks as [$name, $status]) {
     printf("  %-35s %s\n", $name, $status);

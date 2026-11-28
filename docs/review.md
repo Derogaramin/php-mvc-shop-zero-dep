@@ -1,4 +1,4 @@
-# F5 — Code Review (Bazarche)
+# F5 — Code Review (Shop)
 
 > Code review performed after F4 implementation, before F6 testing.
 > Reviewer: Code Reviewer (T-074). Author is not the reviewer (SoD-5).
@@ -41,7 +41,7 @@ are respected.
 ### Positive
 - **Strict types**: all 91 PHP class files have `declare(strict_types=1)`
   (verified by security-audit).
-- **PHPDoc**: every class has `@package Bazarche\...`, `@version 0.1.0`,
+- **PHPDoc**: every class has `@package Shop\...`, `@version 0.1.0`,
   `@security-level core|data|security`.
 - **Prepared statements**: 100% PDO Prepared usage in Models (verified
   by security-audit, no string interpolation found).

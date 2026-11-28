@@ -1,11 +1,11 @@
-// E2E test: Bazarche storefront pages render correctly.
+// E2E test: Shop storefront pages render correctly.
 // Verifies: home, products list, product detail, cart, search, category.
 const { test, expect } = require('@playwright/test');
 
 test.describe('Storefront — public pages', () => {
     test('home page renders with brand, hero, featured products', async ({ page }) => {
         await page.goto('/');
-        await expect(page).toHaveTitle(/بازارچه|Bazarche/);
+        await expect(page).toHaveTitle(/فروشگاه|Shop/);
         await expect(page.locator('.logo')).toBeVisible();
         await expect(page.locator('.hero h1')).toBeVisible();
         await expect(page.locator('.product-card').first()).toBeVisible();

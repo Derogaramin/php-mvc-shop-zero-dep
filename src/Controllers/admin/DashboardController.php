@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Bazarche\Controllers\admin;
+namespace Shop\Controllers\admin;
 
-use Bazarche\Models\Category;
-use Bazarche\Models\Order;
-use Bazarche\Models\Product;
-use Bazarche\Models\User;
+use Shop\Models\Category;
+use Shop\Models\Order;
+use Shop\Models\Product;
+use Shop\Models\User;
 use BaseController;
 use Database;
 use Lang;
@@ -17,7 +17,7 @@ use View;
 /**
  * داشبورد مدیریت — KPIها + آخرین سفارش‌ها + محصولات کم‌موجودی.
  *
- * @package Bazarche\Controllers\admin
+ * @package Shop\Controllers\admin
  * @version 0.1.0
  * @security-level core
  */

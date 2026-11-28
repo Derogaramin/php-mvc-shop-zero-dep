@@ -5,7 +5,7 @@ declare(strict_types=1);
 /**
  * Seed دمو — admin، ۵ دسته، ۲۰ محصول، ۲ کوپن.
  *
- * @package Bazarche\Scripts
+ * @package Shop\Scripts
  * @version 0.1.0
  * @security-level data
  */
@@ -13,10 +13,10 @@ declare(strict_types=1);
 $dispatch = false;
 require __DIR__ . '/../config/bootstrap.php';
 
-echo "Seeding Bazarche demo data...\n";
+echo "Seeding Shop demo data...\n";
 
 // --- Admin ---
-$adminEmail = 'admin@bazarche.local';
+$adminEmail = 'admin@shop.local';
 $existingAdmin = $db->queryOne('SELECT id FROM users WHERE email = ?', [$adminEmail]);
 if ($existingAdmin === null) {
     $db->execute(
@@ -30,7 +30,7 @@ if ($existingAdmin === null) {
 }
 
 // --- Customer demo ---
-$customerEmail = 'customer@bazarche.local';
+$customerEmail = 'customer@shop.local';
 if ($db->queryOne('SELECT id FROM users WHERE email = ?', [$customerEmail]) === null) {
     $db->execute(
         'INSERT INTO users (name, email, password_hash, role, phone, is_active, created_at, updated_at)
@@ -132,5 +132,5 @@ foreach ($coupons as [$code, $type, $value, $min, $expires, $limit]) {
 }
 
 echo "Seed complete.\n";
-echo "  Admin:    admin@bazarche.local / admin1234\n";
-echo "  Customer: customer@bazarche.local / customer1234\n";
+echo "  Admin:    admin@shop.local / admin1234\n";
+echo "  Customer: customer@shop.local / customer1234\n";

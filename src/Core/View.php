@@ -6,7 +6,7 @@ declare(strict_types=1);
  * لایه View با escape خودکار در helper.
  * قاعده: هر خروجی متغیر از View با e() رندر می‌شود.
  *
- * @package Bazarche\Core
+ * @package Shop\Core
  * @version 0.1.0
  * @security-level security
  */

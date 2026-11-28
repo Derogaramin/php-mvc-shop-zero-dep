@@ -1,4 +1,4 @@
-# Changelog — Bazarche
+# Changelog — Shop
 
 All notable changes to this project will be documented in this file.
 

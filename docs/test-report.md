@@ -1,4 +1,4 @@
-# F6 — Test Report (Bazarche)
+# F6 — Test Report (Shop)
 
 > Test execution report. Test Writer (T-077) ran all test suites.
 > Date: 2026-11-28.

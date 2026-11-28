@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Bazarche\Controllers;
+namespace Shop\Controllers;
 
 use Auth;
 use BaseController;
-use Bazarche\Models\Order;
-use Bazarche\Models\User;
+use Shop\Models\Order;
+use Shop\Models\User;
 use Database;
 use Lang;
 use Logger;
@@ -19,7 +19,7 @@ use View;
 /**
  * کنترلر حساب کاربری.
  *
- * @package Bazarche\Controllers
+ * @package Shop\Controllers
  * @version 0.1.0
  * @security-level core
  */

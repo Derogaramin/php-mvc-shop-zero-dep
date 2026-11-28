@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Bazarche\Controllers;
+namespace Shop\Controllers;
 
-use Bazarche\Models\Order;
-use Bazarche\Models\Payment;
-use Bazarche\Services\PaymentGateway;
+use Shop\Models\Order;
+use Shop\Models\Payment;
+use Shop\Services\PaymentGateway;
 use BaseController;
 use Database;
 use Lang;
@@ -18,7 +18,7 @@ use View;
 /**
  * کنترلر درگاه پرداخت mock: redirect + simulate + callback.
  *
- * @package Bazarche\Controllers
+ * @package Shop\Controllers
  * @version 0.1.0
  * @security-level security
  */

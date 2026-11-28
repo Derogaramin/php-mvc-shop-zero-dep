@@ -6,7 +6,7 @@ test.describe('Full purchase → payment flow', () => {
     test('customer can place an order and complete mock payment', async ({ page }) => {
         // 1. Login as customer
         await page.goto('/login');
-        await page.fill('input[name="email"]', 'customer@bazarche.local');
+        await page.fill('input[name="email"]', 'customer@shop.local');
         await page.fill('input[name="password"]', 'customer1234');
         await page.click('button[type="submit"]');
         await page.waitForURL(/\/account/);
@@ -63,7 +63,7 @@ test.describe('Full purchase → payment flow', () => {
     test('payment callback is idempotent on second hit', async ({ page }) => {
         // Login + add to cart + checkout + pay
         await page.goto('/login');
-        await page.fill('input[name="email"]', 'customer@bazarche.local');
+        await page.fill('input[name="email"]', 'customer@shop.local');
         await page.fill('input[name="password"]', 'customer1234');
         await page.click('button[type="submit"]');
         await page.waitForURL(/\/account/);

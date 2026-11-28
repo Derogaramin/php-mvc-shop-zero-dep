@@ -1,4 +1,4 @@
-# F2 — Design Draft (Bazarche)
+# F2 — Design Draft (Shop)
 
 > Architecture document for the production e-commerce store.
 > Profile `full`. Every architectural choice has a matching ADR.
@@ -42,7 +42,7 @@ HTTP response (HTML)
 ## 3. Folder layout
 
 ```
-bazarche/
+shop/
 ├── public/              # web root — only entry exposed
 │   ├── index.php
 │   ├── .htaccess

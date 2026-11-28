@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Bazarche\Controllers\admin;
+namespace Shop\Controllers\admin;
 
-use Bazarche\Models\Order;
+use Shop\Models\Order;
 use BaseController;
 use Database;
 use Lang;
@@ -16,7 +16,7 @@ use View;
 /**
  * مدیریت سفارش‌ها: لیست + جزئیات + تغییر وضعیت.
  *
- * @package Bazarche\Controllers\admin
+ * @package Shop\Controllers\admin
  * @version 0.1.0
  * @security-level security
  */

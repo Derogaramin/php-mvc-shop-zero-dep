@@ -18,7 +18,7 @@ Enforce zero-dependency across the entire project:
 - No `composer.json`, no `composer.lock`, no `vendor/`.
 - All scaffolds (autoloader, router, db, view, session, csrf, validator,
   logger, pipeline) are single-file classes copied from `php-zero-dep/scaffolds/`
-  with PHPDoc updated to `@package Bazarche\Core`.
+  with PHPDoc updated to `@package Shop\Core`.
 - Mock payment gateway is a hand-written HMAC-signed redirect — no SDK.
 - Password hashing: `password_hash(PASSWORD_ARGON2ID)` — built into PHP core.
 - No image library: products use image URLs (validated with

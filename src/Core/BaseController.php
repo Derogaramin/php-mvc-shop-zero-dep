@@ -6,7 +6,7 @@ declare(strict_types=1);
  *基底 کنترلر — تزریق Database، View، Logger، Cart.
  * همه کنترلرها از این ارث می‌برند تا از وایر کردن تکراری پرهیز کنند.
  *
- * @package Bazarche\Core
+ * @package Shop\Core
  * @version 0.1.0
  * @security-level core
  */

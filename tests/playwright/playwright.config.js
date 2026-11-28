@@ -1,10 +1,10 @@
-// Playwright config — Bazarche e-commerce E2E inspection
+// Playwright config — Shop e-commerce E2E inspection
 // Launches its own PHP server (handled in globalSetup) so tests are isolated.
 const { defineConfig } = require('@playwright/test');
 const path = require('path');
 const fs = require('fs');
 
-const BAZARCHE_BASE = process.env.BAZARCHE_URL || 'http://127.0.0.1:8080';
+const SHOP_BASE = process.env.SHOP_URL || 'http://127.0.0.1:8080';
 
 // Locate the chromium executable from the preinstalled playwright cache.
 // We have chromium-1200 in the cache, but newer playwright may look for chromium-1255.
@@ -44,9 +44,9 @@ function findChromium() {
 
 const chromiumPath = findChromium();
 if (chromiumPath) {
-    console.log(`[bazarche] Using chromium at: ${chromiumPath}`);
+    console.log(`[shop] Using chromium at: ${chromiumPath}`);
 } else {
-    console.warn('[bazarche] No preinstalled chromium found; falling back to playwright default');
+    console.warn('[shop] No preinstalled chromium found; falling back to playwright default');
 }
 
 module.exports = defineConfig({
@@ -62,7 +62,7 @@ module.exports = defineConfig({
         ['junit', { outputFile: 'test-results/junit.xml' }]
     ],
     use: {
-        baseURL: BAZARCHE_BASE,
+        baseURL: SHOP_BASE,
         headless: true,
         screenshot: 'only-on-failure',
         video: 'off',

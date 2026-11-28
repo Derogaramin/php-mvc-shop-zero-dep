@@ -1,4 +1,4 @@
-# Bazarche — Production-ready bilingual e-commerce store
+# Shop — Production-ready bilingual e-commerce store
 
 > **Pure MVC, zero-dependency PHP 8.3+** — no Composer, no `vendor/`, no framework.
 > Built using the [`php-zero-dep`](https://github.com/andrbi102/php-zero-dep) skill.
@@ -31,8 +31,8 @@ php -S 0.0.0.0:8080 -t public
 Open http://localhost:8080 — admin panel at `/admin`.
 
 **Demo credentials:**
-- Admin: `admin@bazarche.local` / `admin1234`
-- Customer: `customer@bazarche.local` / `customer1234`
+- Admin: `admin@shop.local` / `admin1234`
+- Customer: `customer@shop.local` / `customer1234`
 
 ## Full documentation
 

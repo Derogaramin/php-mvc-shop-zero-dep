@@ -1,4 +1,4 @@
-# F7 — Security Sign-off (Bazarche)
+# F7 — Security Sign-off (Shop)
 
 > Final security review before release. Council Security (T-001) sign-off.
 > Date: 2026-11-28.
@@ -27,7 +27,7 @@ verified by `tests/security-audit.php` (10/10 PASS).
 
 ## 2. OWASP Top 10 coverage
 
-| OWASP risk | Mitigation in Bazarche |
+| OWASP risk | Mitigation in Shop |
 | --- | --- |
 | A01 Broken Access Control | AuthMiddleware (login required) + AdminMiddleware (role=admin enforced, 403 otherwise) — verified by E2E test "non-admin user cannot access admin panel" |
 | A02 Cryptographic Failures | Argon2id for passwords, HMAC-SHA256 for CSRF + payment signatures, hash_equals for constant-time comparison |

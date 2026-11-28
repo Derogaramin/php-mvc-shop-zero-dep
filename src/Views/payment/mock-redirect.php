@@ -5,7 +5,7 @@
     <div class="auth-wrap" style="max-width:540px">
         <div class="auth-card text-center">
             <h1>🏦 <?= View::e(Lang::t('payment_gateway')) ?></h1>
-            <p class="sub">Mock Bank Gateway — Bazarche Demo</p>
+            <p class="sub">Mock Bank Gateway — Shop Demo</p>
             <div style="margin:24px 0;font-size:14px;color:var(--text-muted)">
                 <div><?= View::e(Lang::t('order_number')) ?>: <strong>#<?= (int) $orderId ?></strong></div>
                 <div><?= View::e(Lang::t('total')) ?>: <strong style="color:var(--accent)"><?= Lang::money($amount) ?></strong></div>

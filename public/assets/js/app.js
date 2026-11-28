@@ -1,4 +1,4 @@
-// Bazarche — minimal storefront JS (no framework, no external deps)
+// Shop — minimal storefront JS (no framework, no external deps)
 (function () {
     'use strict';
 

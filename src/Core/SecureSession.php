@@ -7,7 +7,7 @@ declare(strict_types=1);
  * در محیط توسعه (HTTP) پرچم Secure به‌صورت پویا خاموش می‌شود
  * تا کوکی نشست روی localhost کار کند؛ در production (HTTPS) اجباری است.
  *
- * @package Bazarche\Core
+ * @package Shop\Core
  * @version 0.1.0
  * @security-level security
  */
@@ -28,7 +28,7 @@ final class SecureSession
             'httponly' => true,
             'samesite' => 'Strict',
         ]);
-        $name = getenv('SESSION_NAME') ?: 'bazarche_sess';
+        $name = getenv('SESSION_NAME') ?: 'shop_sess';
         session_name($name);
         session_start();
     }

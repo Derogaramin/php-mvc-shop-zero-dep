@@ -6,7 +6,7 @@ declare(strict_types=1);
  * Migration 0004 — جدول addresses.
  *
  * @return array{sqlite: string, mysql: string}
- * @package Bazarche\Migrations
+ * @package Shop\Migrations
  * @version 0.1.0
  */
 return [

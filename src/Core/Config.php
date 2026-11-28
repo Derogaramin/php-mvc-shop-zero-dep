@@ -5,7 +5,7 @@ declare(strict_types=1);
 /**
  * Loader تنظیمات محیطی از فایل .env (پارسر ساده، بدون کتابخانه).
  *
- * @package Bazarche\Core
+ * @package Shop\Core
  * @version 0.1.0
  * @security-level core
  */

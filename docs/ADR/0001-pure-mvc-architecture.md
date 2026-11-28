@@ -25,7 +25,7 @@ container for the four wired singletons (Database, View, Logger, Router).
   the constraint even if they appear "cleaner".
 - Store size (10 tables, ~20 routes) does not justify CQRS or event sourcing.
 - HMVC modules shine when multiple independent sub-apps share a layout;
-  Bazarche's admin is a thin layer on the same catalog.
+  Shop's admin is a thin layer on the same catalog.
 - Fewer abstractions → faster onboarding → easier review.
 
 ## Consequences

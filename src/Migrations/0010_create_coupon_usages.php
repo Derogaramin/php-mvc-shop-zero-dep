@@ -7,7 +7,7 @@ declare(strict_types=1);
  * بود که SQLite فقط اولین CREATE را اجرا می‌کند).
  *
  * @return array{sqlite: string, mysql: string}
- * @package Bazarche\Migrations
+ * @package Shop\Migrations
  * @version 0.1.0
  */
 return [

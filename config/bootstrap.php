@@ -6,7 +6,7 @@ declare(strict_types=1);
  * راه‌انداز برنامه — bootstrap همه‌چیز.
  * این تنها فایل PHP است که در web root اجرا می‌شود (public/index.php).
  *
- * @package Bazarche
+ * @package Shop
  * @version 0.1.0
  * @security-level core
  */
@@ -46,7 +46,7 @@ set_exception_handler(static function (Throwable $e): void {
 // 2) اتولودر
 require __DIR__ . '/../src/Core/Autoloader.php';
 $loader = new \Autoloader();
-$loader->addNamespace('Bazarche\\', dirname(__DIR__) . '/src');
+$loader->addNamespace('Shop\\', dirname(__DIR__) . '/src');
 $loader->register();
 
 // 3) بارگذاری همه‌ی کلاس‌های Core (تک‌فایل، در سطح سراسری)
@@ -77,7 +77,7 @@ if ($dbDriver === 'mysql') {
         'mysql:host=%s;port=%d;dbname=%s;charset=%s',
         \Config::get('DB_MYSQL_HOST', '127.0.0.1'),
         \Config::getInt('DB_MYSQL_PORT', 3306),
-        \Config::get('DB_MYSQL_NAME', 'bazarche'),
+        \Config::get('DB_MYSQL_NAME', 'shop'),
         \Config::get('DB_MYSQL_CHARSET', 'utf8mb4')
     );
     $db = new \Database($dsn, \Config::get('DB_MYSQL_USER'), \Config::get('DB_MYSQL_PASS'));

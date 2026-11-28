@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Bazarche\Services;
+namespace Shop\Services;
 
 use Config;
 
 /**
  * محاسبه مالیات (9% پیش‌فرض) و هزینه ارسال ثابت (45000 IRR).
  *
- * @package Bazarche\Services
+ * @package Shop\Services
  * @version 0.1.0
  * @security-level core
  */

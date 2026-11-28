@@ -1,4 +1,4 @@
-# Release — Bazarche v0.1.0
+# Release — Shop v0.1.0
 
 > Release preparation notes. Release Manager (T-005).
 > Date: 2026-11-28.
@@ -45,7 +45,7 @@ Council batch sign-off (profile `full` solo execution):
 1. [x] Bump `VERSION` to `0.1.0`
 2. [x] Update `docs/CHANGELOG.md` with v0.1.0 entry
 3. [x] Update `docs/README.md` (product README)
-4. [x] Tag git: `git tag -a v0.1.0 -m "Bazarche v0.1.0 — first production-ready release"`
+4. [x] Tag git: `git tag -a v0.1.0 -m "Shop v0.1.0 — first production-ready release"`
 5. [x] Verify all tests green (61 checks: 22 smoke + 10 audit + 29 E2E)
 6. [x] Verify zero Composer / vendor/
 7. [x] Verify all ADRs accepted
@@ -53,11 +53,11 @@ Council batch sign-off (profile `full` solo execution):
 
 ## Deliverables
 
-- Source code: `bazarche/` directory (this repo)
+- Source code: `shop/` directory (this repo)
 - Documentation: `docs/` (requirements, design, ADRs, review, test-report, security-signoff, README, CHANGELOG, RELEASE)
 - Tests: `tests/` (smoke, security-audit, playwright E2E + screenshots)
 - Database: `storage/database.sqlite` (gitignored — created on `migrate.php`)
-- Archive: `bazarche-v0.1.0.zip` (final deliverable)
+- Archive: `shop-v0.1.0.zip` (final deliverable)
 
 ## Post-release roadmap (v0.2)
 

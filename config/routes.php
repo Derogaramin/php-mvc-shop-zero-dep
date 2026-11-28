@@ -4,31 +4,31 @@ declare(strict_types=1);
 
 /**
  * مسیردهی برنامه — همه‌ی routeها در یک فایل متمرکز.
- * کنترلرها در namespace Bazarche\Controllers (و Bazarche\Controllers\admin).
+ * کنترلرها در namespace Shop\Controllers (و Shop\Controllers\admin).
  *
- * @package Bazarche\Config
+ * @package Shop\Config
  * @version 0.1.0
  * @security-level core
  */
 
-use Bazarche\Controllers\AccountController;
-use Bazarche\Controllers\AuthController;
-use Bazarche\Controllers\CartController;
-use Bazarche\Controllers\CheckoutController;
-use Bazarche\Controllers\HomeController;
-use Bazarche\Controllers\LanguageController;
-use Bazarche\Controllers\PaymentController;
-use Bazarche\Controllers\ProductController;
-use Bazarche\Controllers\admin\AdminCategoryController;
-use Bazarche\Controllers\admin\AdminCouponController;
-use Bazarche\Controllers\admin\AdminOrderController;
-use Bazarche\Controllers\admin\AdminProductController;
-use Bazarche\Controllers\admin\AdminUserController;
-use Bazarche\Controllers\admin\DashboardController;
-use Bazarche\Core\Middleware\AdminMiddleware;
-use Bazarche\Core\Middleware\AuthMiddleware;
-use Bazarche\Core\Middleware\CsrfMiddleware;
-use Bazarche\Core\Middleware\SecurityHeadersMiddleware;
+use Shop\Controllers\AccountController;
+use Shop\Controllers\AuthController;
+use Shop\Controllers\CartController;
+use Shop\Controllers\CheckoutController;
+use Shop\Controllers\HomeController;
+use Shop\Controllers\LanguageController;
+use Shop\Controllers\PaymentController;
+use Shop\Controllers\ProductController;
+use Shop\Controllers\admin\AdminCategoryController;
+use Shop\Controllers\admin\AdminCouponController;
+use Shop\Controllers\admin\AdminOrderController;
+use Shop\Controllers\admin\AdminProductController;
+use Shop\Controllers\admin\AdminUserController;
+use Shop\Controllers\admin\DashboardController;
+use Shop\Core\Middleware\AdminMiddleware;
+use Shop\Core\Middleware\AuthMiddleware;
+use Shop\Core\Middleware\CsrfMiddleware;
+use Shop\Core\Middleware\SecurityHeadersMiddleware;
 
 /** @param array{db: Database, view: View, logger: Logger} $deps */
 return static function (Router $r, array $deps): void {

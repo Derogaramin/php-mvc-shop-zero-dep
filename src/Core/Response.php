@@ -5,7 +5,7 @@ declare(strict_types=1);
 /**
  * Helperهای پاسخ HTTP — redirect، JSON، متن خام.
  *
- * @package Bazarche\Core
+ * @package Shop\Core
  * @version 0.1.0
  * @security-level core
  */

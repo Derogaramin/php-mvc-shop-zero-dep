@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run Bazarche Playwright E2E inspection against a running PHP server.
+# Run Shop Playwright E2E inspection against a running PHP server.
 #
 # Usage:
 #   bash tests/playwright/run.sh
@@ -17,7 +17,7 @@ PHP_BIN="${PHP_BIN:-/tmp/php-bin/php}"
 PORT="${PORT:-8080}"
 BASE_URL="http://127.0.0.1:${PORT}"
 
-echo "=== Bazarche Playwright E2E Inspection ==="
+echo "=== Shop Playwright E2E Inspection ==="
 echo "PHP binary: $PHP_BIN"
 echo "Base URL:   $BASE_URL"
 echo ""
@@ -32,14 +32,14 @@ fi
 # 2. Make sure PHP server is running
 echo ""
 echo ">> Starting PHP development server on port $PORT..."
-"$PHP_BIN" -S 127.0.0.1:${PORT} -t "$ROOT/public" "$ROOT/public/index.php" > /tmp/bazarche-php-server.log 2>&1 &
+"$PHP_BIN" -S 127.0.0.1:${PORT} -t "$ROOT/public" "$ROOT/public/index.php" > /tmp/shop-php-server.log 2>&1 &
 SERVER_PID=$!
 trap "kill $SERVER_PID 2>/dev/null || true" EXIT
 sleep 2
 
 if ! curl -sf -o /dev/null "$BASE_URL/"; then
     echo "!! Server did not start. Log:"
-    tail -20 /tmp/bazarche-php-server.log
+    tail -20 /tmp/shop-php-server.log
     exit 1
 fi
 echo "   Server PID: $SERVER_PID (HTTP 200 verified)"
@@ -47,8 +47,8 @@ echo "   Server PID: $SERVER_PID (HTTP 200 verified)"
 # 3. Run playwright tests
 echo ""
 echo ">> Running Playwright E2E suite..."
-export BAZARCHE_URL="$BASE_URL"
-npx playwright test --reporter=list 2>&1 | tee /tmp/bazarche-playwright.log
+export SHOP_URL="$BASE_URL"
+npx playwright test --reporter=list 2>&1 | tee /tmp/shop-playwright.log
 RESULT=${PIPESTATUS[0]}
 
 echo ""
@@ -70,7 +70,7 @@ const { chromium } = require('@playwright/test');
 (async () => {
     const browser = await chromium.launch({ headless: true });
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, locale: 'fa-IR' });
-    const baseUrl = process.env.BAZARCHE_URL;
+    const baseUrl = process.env.SHOP_URL;
 
     const pages = [
         { name: '01-home-fa',          url: '/' },
@@ -102,7 +102,7 @@ const { chromium } = require('@playwright/test');
 
     // Login as customer and capture authed pages
     await page.goto(baseUrl + '/login', { waitUntil: 'networkidle' });
-    await page.fill('input[name=\"email\"]', 'customer@bazarche.local');
+    await page.fill('input[name=\"email\"]', 'customer@shop.local');
     await page.fill('input[name=\"password\"]', 'customer1234');
     await page.click('button[type=\"submit\"]');
     await page.waitForURL(/\\/account/);
@@ -131,7 +131,7 @@ const { chromium } = require('@playwright/test');
     // Login as admin and capture admin pages
     await page.goto(baseUrl + '/logout', { waitUntil: 'networkidle' });
     await page.goto(baseUrl + '/login', { waitUntil: 'networkidle' });
-    await page.fill('input[name=\"email\"]', 'admin@bazarche.local');
+    await page.fill('input[name=\"email\"]', 'admin@shop.local');
     await page.fill('input[name=\"password\"]', 'admin1234');
     await page.click('button[type=\"submit\"]');
     await page.waitForURL(/\\/account|\\/admin/);
@@ -162,7 +162,7 @@ const { chromium } = require('@playwright/test');
 
 echo ""
 echo "=== Done ==="
-echo "PHP server log: /tmp/bazarche-php-server.log"
-echo "Playwright log: /tmp/bazarche-playwright.log"
+echo "PHP server log: /tmp/shop-php-server.log"
+echo "Playwright log: /tmp/shop-playwright.log"
 echo "Screenshots:    $SCREENSHOTS_DIR"
 exit $RESULT

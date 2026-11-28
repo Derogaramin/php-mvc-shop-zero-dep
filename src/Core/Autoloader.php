@@ -6,7 +6,7 @@ declare(strict_types=1);
  * اتولودر دست‌نویس — بدون Composer، بدون vendor/
  * نگاشت پیشوند فضای‌نام به پوشه پایه (سبک ساده‌شده PSR-4).
  *
- * @package Bazarche\Core
+ * @package Shop\Core
  * @version 0.1.0
  * @security-level core
  */

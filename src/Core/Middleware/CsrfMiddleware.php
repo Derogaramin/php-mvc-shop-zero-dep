@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Bazarche\Core\Middleware;
+namespace Shop\Core\Middleware;
 
 use Csrf;
 
@@ -11,7 +11,7 @@ use Csrf;
  * GET و HEAD رد می‌شوند (بدون نیاز به توکن).
  * در صورت شکست، 419 برمی‌گرداند.
  *
- * @package Bazarche\Core\Middleware
+ * @package Shop\Core\Middleware
  * @version 0.1.0
  * @security-level security
  */

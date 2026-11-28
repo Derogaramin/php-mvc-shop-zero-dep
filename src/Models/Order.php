@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Bazarche\Models;
+namespace Shop\Models;
 
 use BaseModel;
 use Database;
@@ -10,7 +10,7 @@ use Database;
 /**
  * مدل Order — سفارش با آیتم‌ها، تسویه، کوپن.
  *
- * @package Bazarche\Models
+ * @package Shop\Models
  * @version 0.1.0
  * @security-level data
  */

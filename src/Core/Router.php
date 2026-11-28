@@ -7,7 +7,7 @@ declare(strict_types=1);
  * پارامترها با {name} تعریف می‌شوند؛ مقدار خام به handler می‌رسد
  * و مصرف‌کننده موظف است با Validator اعتبارسنجی کند.
  *
- * @package Bazarche\Core
+ * @package Shop\Core
  * @version 0.1.0
  * @security-level core
  */

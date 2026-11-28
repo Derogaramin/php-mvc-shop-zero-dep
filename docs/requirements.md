@@ -1,4 +1,4 @@
-# F1 — Requirements (Bazarche e-commerce store)
+# F1 — Requirements (Shop e-commerce store)
 
 > Source of truth for scope. Every feature here maps to atomic tasks in F4.
 > Profile: `full` (php-zero-dep skill). PHP 8.3+, pure MVC, zero-dependency.

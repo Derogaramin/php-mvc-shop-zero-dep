@@ -5,7 +5,7 @@ test.describe('Admin panel', () => {
     test.beforeEach(async ({ page }) => {
         // Login as admin before each test
         await page.goto('/login');
-        await page.fill('input[name="email"]', 'admin@bazarche.local');
+        await page.fill('input[name="email"]', 'admin@shop.local');
         await page.fill('input[name="password"]', 'admin1234');
         await page.click('button[type="submit"]');
         await page.waitForURL(/\/account|\/admin/);
@@ -98,7 +98,7 @@ test.describe('Admin panel', () => {
         const page = await context.newPage();
         // Login as customer
         await page.goto('/login');
-        await page.fill('input[name="email"]', 'customer@bazarche.local');
+        await page.fill('input[name="email"]', 'customer@shop.local');
         await page.fill('input[name="password"]', 'customer1234');
         await page.click('button[type="submit"]');
         await page.waitForURL(/\/account/);

@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Bazarche\Controllers;
+namespace Shop\Controllers;
 
 use Auth;
 use BaseController;
-use Bazarche\Models\Address;
-use Bazarche\Models\Coupon;
-use Bazarche\Models\Order;
-use Bazarche\Models\Product;
-use Bazarche\Services\PaymentGateway;
-use Bazarche\Services\TaxService;
+use Shop\Models\Address;
+use Shop\Models\Coupon;
+use Shop\Models\Order;
+use Shop\Models\Product;
+use Shop\Services\PaymentGateway;
+use Shop\Services\TaxService;
 use Cart;
 use Database;
 use Lang;
@@ -25,7 +25,7 @@ use View;
 /**
  * کنترلر تسویه: مراحل آدرس + ثبت + redirect به درگاه.
  *
- * @package Bazarche\Controllers
+ * @package Shop\Controllers
  * @version 0.1.0
  * @security-level security
  */

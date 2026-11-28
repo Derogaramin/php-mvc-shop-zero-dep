@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 /**
  * کانتینر DI بسیار سبک — فقط برای وایر کردن وابستگی‌های هسته.
- * نه PSR-11 کامل؛ فقط چهار سینگلتون مورد نیاز Bazarche.
+ * نه PSR-11 کامل؛ فقط چهار سینگلتون مورد نیاز Shop.
  *
- * @package Bazarche\Core
+ * @package Shop\Core
  * @version 0.1.0
  * @security-level core
  */

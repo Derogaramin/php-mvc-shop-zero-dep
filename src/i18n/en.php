@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 /**
- * English dictionary — Bazarche.
+ * English dictionary — Shop.
  *
  * @return array<string, string>
- * @package Bazarche\i18n
+ * @package Shop\i18n
  * @version 0.1.0
  */
 return [
     // Brand
-    'store_name'        => 'Bazarche',
+    'store_name'        => 'Shop',
     'tagline'           => 'Online store with fast shipping',
     'admin_panel'       => 'Admin Panel',
 

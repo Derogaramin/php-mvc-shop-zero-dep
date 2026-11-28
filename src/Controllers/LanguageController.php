@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Bazarche\Controllers;
+namespace Shop\Controllers;
 
 use BaseController;
 use Database;
@@ -14,7 +14,7 @@ use View;
 /**
  * کنترلر سوییچ زبان — پایدار در session.
  *
- * @package Bazarche\Controllers
+ * @package Shop\Controllers
  * @version 0.1.0
  * @security-level core
  */

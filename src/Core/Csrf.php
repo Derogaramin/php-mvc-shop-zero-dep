@@ -8,7 +8,7 @@ declare(strict_types=1);
  * token = HMAC-SHA256(session_id, APP_KEY)
  * مقایسه زمان-ثابت با hash_equals.
  *
- * @package Bazarche\Core
+ * @package Shop\Core
  * @version 0.1.0
  * @security-level security
  */
@@ -19,7 +19,7 @@ final class Csrf
         $key = getenv('APP_KEY');
         if ($key === false || $key === '' || $key === 'change-me-to-a-32-byte-random-hex-string-please') {
             // در محیط دمو یک کلید پیش‌فرض امن استفاده می‌کنیم (تنها برای توسعه).
-            $key = 'bazarche-dev-fallback-key-not-for-production-use-32b';
+            $key = 'shop-dev-fallback-key-not-for-production-use-32b';
         }
         return $key;
     }

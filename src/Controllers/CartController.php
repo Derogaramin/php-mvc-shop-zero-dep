@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Bazarche\Controllers;
+namespace Shop\Controllers;
 
-use Bazarche\Models\Product;
+use Shop\Models\Product;
 use BaseController;
 use Cart;
 use Database;
@@ -17,7 +17,7 @@ use View;
 /**
  * کنترلر سبد خرید.
  *
- * @package Bazarche\Controllers
+ * @package Shop\Controllers
  * @version 0.1.0
  * @security-level core
  */

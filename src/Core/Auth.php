@@ -5,7 +5,7 @@ declare(strict_types=1);
 /**
  * Helper احراز هویت — نشست کاربر فعلی، ورود/خروج، نقش‌ها.
  *
- * @package Bazarche\Core
+ * @package Shop\Core
  * @version 0.1.0
  * @security-level security
  */

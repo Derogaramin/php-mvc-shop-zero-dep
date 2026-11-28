@@ -5,7 +5,7 @@ test.describe('Customer auth + cart + checkout flow', () => {
     test('customer can login, add to cart, see cart updated', async ({ page }) => {
         // Login as demo customer
         await page.goto('/login');
-        await page.fill('input[name="email"]', 'customer@bazarche.local');
+        await page.fill('input[name="email"]', 'customer@shop.local');
         await page.fill('input[name="password"]', 'customer1234');
         await page.click('button[type="submit"]');
         // Should redirect to /account
@@ -16,7 +16,7 @@ test.describe('Customer auth + cart + checkout flow', () => {
     test('can add product to cart and see it in cart page', async ({ page }) => {
         // Login first
         await page.goto('/login');
-        await page.fill('input[name="email"]', 'customer@bazarche.local');
+        await page.fill('input[name="email"]', 'customer@shop.local');
         await page.fill('input[name="password"]', 'customer1234');
         await page.click('button[type="submit"]');
         await page.waitForURL(/\/account/);
@@ -46,7 +46,7 @@ test.describe('Customer auth + cart + checkout flow', () => {
     test('checkout page shows address form + order summary for authed customer with cart', async ({ page }) => {
         // Login
         await page.goto('/login');
-        await page.fill('input[name="email"]', 'customer@bazarche.local');
+        await page.fill('input[name="email"]', 'customer@shop.local');
         await page.fill('input[name="password"]', 'customer1234');
         await page.click('button[type="submit"]');
         await page.waitForURL(/\/account/);
@@ -80,7 +80,7 @@ test.describe('Customer auth + cart + checkout flow', () => {
     test('logout destroys session and redirects to home', async ({ page }) => {
         // Login
         await page.goto('/login');
-        await page.fill('input[name="email"]', 'customer@bazarche.local');
+        await page.fill('input[name="email"]', 'customer@shop.local');
         await page.fill('input[name="password"]', 'customer1234');
         await page.click('button[type="submit"]');
         await page.waitForURL(/\/account/);

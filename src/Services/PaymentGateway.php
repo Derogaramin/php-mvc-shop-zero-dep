@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Bazarche\Services;
+namespace Shop\Services;
 
 use Config;
 
@@ -11,7 +11,7 @@ use Config;
  * این کلاس آماده bridge به درگاه واقعی است؛ فقط دو متد initiate/verifyCallback
  * باید با API درگاه بانکی جایگزین شوند.
  *
- * @package Bazarche\Services
+ * @package Shop\Services
  * @version 0.1.0
  * @security-level security
  */
